@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>樱花药妆・浅草伴手礼店 | 日中双语客服演示</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左侧店铺信息栏（桌面端常驻，移动端通过顶部按钮抽屉展开） -->
+    <aside class="store-panel" id="storePanel" aria-label="店铺信息">
+      <div class="store-panel-inner">
+        <div class="store-panel-top">
+          <div class="brand-badge">
+            <span class="brand-logo" aria-hidden="true">
+              <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="36" height="36" rx="10" fill="currentColor" fill-opacity="0.12" />
+                <path d="M18 7.5C19.6 10.6 19.6 13.8 18 16.5C16.4 13.8 16.4 10.6 18 7.5Z" fill="currentColor" />
+                <path d="M27.9 14.7C25.5 17.2 22.5 18.2 19.4 17.5C21.5 15.1 24.5 14.1 27.9 14.7Z" fill="currentColor" />
+                <path d="M24.2 26.5C21.1 25 19.2 22.4 18.9 19.3C21.8 20.5 23.7 23.1 24.2 26.5Z" fill="currentColor" />
+                <path d="M11.8 26.5C12.3 23.1 14.2 20.5 17.1 19.3C16.8 22.4 14.9 25 11.8 26.5Z" fill="currentColor" />
+                <path d="M8.1 14.7C11.5 14.1 14.5 15.1 16.6 17.5C13.5 18.2 10.5 17.2 8.1 14.7Z" fill="currentColor" />
+                <circle cx="18" cy="18" r="2.2" fill="#FFFDF9" />
+              </svg>
+            </span>
+            <div class="brand-text">
+              <h1 id="storeName">樱花药妆・浅草伴手礼店</h1>
+              <p id="storeTagline">日中双语店铺智能客服</p>
+            </div>
+          </div>
+          <button type="button" class="icon-btn mobile-only" id="closeInfoBtn" aria-label="关闭店铺信息">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="store-tags" id="storeTags"></div>
+
+        <div class="store-info-list" id="storeInfoList"></div>
+
+        <div class="demo-card">
+          <div class="demo-card-title" id="demoTitle">作品集离线演示版</div>
+          <p class="demo-card-desc" id="demoDesc"></p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧主聊天窗口 -->
+    <main class="chat-panel">
+      <header class="chat-header">
+        <div class="chat-header-left">
+          <button type="button" class="icon-btn mobile-only" id="openInfoBtn" aria-label="查看店铺信息">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9.5L12 4l9 5.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z" />
+              <path d="M9 21V12h6v9" />
+            </svg>
+          </button>
+          <div class="bot-avatar" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="18" cy="18" r="18" fill="currentColor" fill-opacity="0.12" />
+              <path d="M18 8.5C19.4 11.2 19.4 14 18 16.4C16.6 14 16.6 11.2 18 8.5Z" fill="currentColor" />
+              <path d="M26.9 14.9C24.7 17.1 22 18 19.3 17.4C21.1 15.2 23.8 14.3 26.9 14.9Z" fill="currentColor" />
+              <path d="M23.5 25.5C20.8 24.2 19.1 21.8 18.8 19.1C21.4 20.1 23.1 22.5 23.5 25.5Z" fill="currentColor" />
+              <path d="M12.5 25.5C12.9 22.5 14.6 20.1 17.2 19.1C16.9 21.8 15.2 24.2 12.5 25.5Z" fill="currentColor" />
+              <path d="M9.1 14.9C12.2 14.3 14.9 15.2 16.7 17.4C14 18 11.3 17.1 9.1 14.9Z" fill="currentColor" />
+              <circle cx="18" cy="18" r="2" fill="#FFFDF9" />
+            </svg>
+          </div>
+          <div class="bot-meta">
+            <div class="bot-name-row">
+              <span class="bot-name" id="botName">小樱客服</span>
+              <span class="status-pill">
+                <span class="status-dot"></span>
+                <span id="botStatus">在线接待中</span>
+              </span>
+            </div>
+            <p class="bot-sub" id="botSub">免税 · 支付 · 交通 · 伴手礼推荐即时解答</p>
+          </div>
+        </div>
+
+        <div class="chat-header-right">
+          <div class="lang-switch" role="group" aria-label="Language switch">
+            <button type="button" class="lang-btn is-active" data-lang="zh" id="langZhBtn" aria-pressed="true">中文</button>
+            <button type="button" class="lang-btn" data-lang="ja" id="langJaBtn" aria-pressed="false">日本語</button>
+          </div>
+          <button type="button" class="icon-btn" id="resetChatBtn" title="重新开始对话" aria-label="重新开始对话">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 聊天记录区 -->
+      <section class="chat-messages" id="chatMessages" aria-live="polite"></section>
+
+      <!-- 快捷预设问题区（8大高频问题） -->
+      <section class="quick-faq-bar" id="quickFaqBar" aria-label="常见问题">
+        <div class="quick-faq-head">
+          <span class="quick-faq-label" id="quickFaqLabel">常见问题（点击即答）</span>
+          <button type="button" class="text-toggle-btn" id="toggleFaqBtn" aria-expanded="true">收起</button>
+        </div>
+        <div class="quick-faq-list" id="quickFaqList"></div>
+      </section>
+
+      <!-- 底部输入框 -->
+      <footer class="chat-footer">
+        <form class="chat-composer" id="chatForm" novalidate>
+          <input
+            type="text"
+            id="chatInput"
+            class="chat-input"
+            autocomplete="off"
+            maxlength="120"
+            placeholder="输入关键词提问，如：免税、支付宝、几点关门、Wi-Fi…"
+          />
+          <button type="submit" id="sendBtn" class="send-btn" aria-label="发送">
+            <span id="sendBtnText">发送</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 2L11 13" />
+              <path d="M22 2L15 22L11 13L2 9L22 2Z" />
+            </svg>
+          </button>
+        </form>
+        <p class="composer-hint" id="composerHint">支持中文或日语关键词自动识别，切换右上角语言可实时查看双语回复。</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- 移动端抽屉遮罩 -->
+  <div class="panel-backdrop" id="panelBackdrop" hidden></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
