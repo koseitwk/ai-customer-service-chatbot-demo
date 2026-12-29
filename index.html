@@ -5,16 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Shaun Automation — AI Customer Service | TOKYO SELECT Demo</title>
   <meta name="description" content="Demo of a trilingual (English, Japanese, Chinese) customer service assistant for shops, by Shaun Automation. Fictional store data." />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#f5f7fb" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%231d4ed8'/%3E%3Cpath d='M11 13.5a2.5 2.5 0 0 1 2.5-2.5h9a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-6l-4 3v-3a1.5 1.5 0 0 1-1.5-1.5z' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <!-- Subtle ambient mesh backdrop (zero external assets, GPU-composited) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="ambient-orb ambient-orb-1"></span>
+    <span class="ambient-orb ambient-orb-2"></span>
+    <span class="ambient-orb ambient-orb-3"></span>
+    <span class="ambient-grid"></span>
+  </div>
+
+  <div class="app-shell is-booting">
     <!-- Left Store & Demo Info Panel (persistent on desktop, slide-over drawer on mobile) -->
     <aside class="store-panel" id="storePanel" aria-label="Store information">
       <div class="store-panel-inner">
-        <div class="store-panel-top">
+        <div class="store-panel-top boot-item" style="--boot-delay: 40ms">
           <div class="brand-lockup">
             <span class="brand-emblem" aria-hidden="true">
               <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -37,15 +45,19 @@
           </button>
         </div>
 
-        <div class="store-intro">
+        <div class="store-intro boot-item" style="--boot-delay: 90ms">
           <h1 class="store-name" id="storeName">TOKYO SELECT — Asakusa</h1>
           <p class="store-tagline" id="storeTagline">Tokyo lifestyle goods and souvenirs</p>
           <div class="store-tags" id="storeTags"></div>
         </div>
 
-        <dl class="store-info-list" id="storeInfoList"></dl>
+        <!-- Truthful demo stats (derived directly from live config) -->
+        <div class="store-stats boot-item" id="storeStats" style="--boot-delay: 140ms" role="group" aria-label="Demo at a glance"></div>
 
-        <div class="demo-card">
+        <!-- Expandable store info accordion cards -->
+        <div class="store-info-list boot-item" id="storeInfoList" style="--boot-delay: 190ms"></div>
+
+        <div class="demo-card glow-card boot-item" style="--boot-delay: 240ms">
           <div class="demo-card-head">
             <span class="demo-badge" id="demoBadge">DEMO</span>
             <span class="demo-card-title" id="demoTitle">About this demo</span>
@@ -57,7 +69,7 @@
 
     <!-- Right Main Chat Workspace -->
     <main class="chat-panel">
-      <header class="chat-header">
+      <header class="chat-header boot-item" style="--boot-delay: 60ms">
         <div class="chat-header-left">
           <button type="button" class="icon-btn mobile-only" id="openInfoBtn" aria-label="Open store information" aria-controls="storePanel" aria-expanded="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -85,6 +97,7 @@
 
         <div class="chat-header-right">
           <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+            <span class="lang-indicator" id="langIndicator" aria-hidden="true"></span>
             <button type="button" class="lang-btn is-active" data-lang="en" id="langEnBtn" lang="en" aria-pressed="true">EN</button>
             <button type="button" class="lang-btn" data-lang="ja" id="langJaBtn" lang="ja" aria-pressed="false">日本語</button>
             <button type="button" class="lang-btn" data-lang="zh" id="langZhBtn" lang="zh-CN" aria-pressed="false">中文</button>
@@ -99,19 +112,21 @@
       </header>
 
       <!-- Conversation Stream -->
-      <section class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation history"></section>
+      <section class="chat-messages boot-item" id="chatMessages" style="--boot-delay: 120ms" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation history"></section>
 
       <!-- Quick Preset FAQ Bar (9 core retail topics) -->
-      <section class="quick-faq-bar" id="quickFaqBar" aria-label="Quick questions">
+      <section class="quick-faq-bar boot-item" id="quickFaqBar" style="--boot-delay: 180ms" aria-label="Quick questions">
         <div class="quick-faq-head">
           <span class="quick-faq-label" id="quickFaqLabel">Quick questions</span>
-          <button type="button" class="text-toggle-btn" id="toggleFaqBtn" aria-controls="quickFaqList" aria-expanded="true">Hide</button>
+          <button type="button" class="text-toggle-btn" id="toggleFaqBtn" aria-controls="quickFaqListWrap" aria-expanded="true">Hide</button>
         </div>
-        <div class="quick-faq-list" id="quickFaqList"></div>
+        <div class="quick-faq-list-wrap" id="quickFaqListWrap">
+          <div class="quick-faq-list" id="quickFaqList"></div>
+        </div>
       </section>
 
       <!-- Message Composer -->
-      <footer class="chat-footer">
+      <footer class="chat-footer boot-item" style="--boot-delay: 230ms">
         <form class="chat-composer" id="chatForm" novalidate>
           <label for="chatInput" class="sr-only" id="chatInputLabel">Ask a question</label>
           <input
@@ -133,10 +148,10 @@
         <p class="composer-hint" id="composerHint">Type in English, Japanese or Chinese. Switching language translates the whole conversation.</p>
       </footer>
     </main>
-  </div>
 
-  <!-- Mobile Drawer Backdrop -->
-  <div class="panel-backdrop" id="panelBackdrop" hidden></div>
+    <!-- Mobile Drawer Backdrop (inside app-shell so it shares stacking context with store-panel) -->
+    <div class="panel-backdrop" id="panelBackdrop" hidden></div>
+  </div>
 
   <noscript>
     <p class="noscript-note">

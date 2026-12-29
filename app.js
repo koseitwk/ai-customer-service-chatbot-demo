@@ -725,6 +725,16 @@ const LANG_LABELS = {
   zh: "中文"
 };
 
+// Rotating trilingual welcome greetings (typewriter in hero pill)
+const HERO_GREETINGS = [
+  { lang: "en", text: "Welcome", tag: "EN" },
+  { lang: "ja", text: "いらっしゃいませ", tag: "日本語" },
+  { lang: "zh", text: "欢迎光临", tag: "中文" }
+];
+
+// Maps left-panel accordion infoCards (by index) to their corresponding FAQ topic
+const INFO_CARD_FAQ_IDS = ["hours", "access", "taxfree", "payment"];
+
 const UI_TEXT = {
   en: {
     welcomeTitle: () => "How can we help?",
@@ -734,6 +744,14 @@ const UI_TEXT = {
     samplesLabel: "Try asking",
     // Same order in every language: tax-free, returns, luggage
     samples: ["How do I get my tax refund?", "Can I return a gift I bought here?", "Where can I leave my suitcase?"],
+    stats: {
+      ariaLabel: "Demo at a glance",
+      languages: "Languages",
+      topics: "FAQ topics",
+      instantValue: "Instant",
+      instantLabel: "FAQ replies"
+    },
+    accordionAsk: "Ask in chat",
     quickFaqLabel: "Quick questions",
     collapse: "Hide",
     expand: "Show",
@@ -767,6 +785,14 @@ const UI_TEXT = {
     welcomeNote: "デモ用の架空店舗です。店舗情報はすべてサンプルです。",
     samplesLabel: "質問の例",
     samples: ["税金はいつ戻りますか？", "ここで買ったギフトは返品できますか？", "スーツケースはどこに預けられますか？"],
+    stats: {
+      ariaLabel: "デモの概要",
+      languages: "対応言語",
+      topics: "FAQ項目",
+      instantValue: "即時",
+      instantLabel: "FAQ回答"
+    },
+    accordionAsk: "チャットで詳しく見る",
     quickFaqLabel: "よくある質問",
     collapse: "閉じる",
     expand: "開く",
@@ -800,6 +826,14 @@ const UI_TEXT = {
     welcomeNote: "这是虚构的演示门店，店铺信息均为示例。",
     samplesLabel: "可以这样问",
     samples: ["可以退税吗？", "在这里买的礼物能退吗？", "行李箱可以寄存在哪里？"],
+    stats: {
+      ariaLabel: "演示概览",
+      languages: "种语言",
+      topics: "个主题",
+      instantValue: "即时",
+      instantLabel: "FAQ 回复"
+    },
+    accordionAsk: "在对话中查看详情",
     quickFaqLabel: "常见问题",
     collapse: "收起",
     expand: "展开",
@@ -868,10 +902,15 @@ const UI_TEXT = {
     return "en";
   }
 
+  const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  const prefersReducedMotion = () => Boolean(motionQuery && motionQuery.matches);
+
   const state = {
     lang: getInitialLang(),
     faqCollapsed: false,
     isTyping: false,
+    openAccordions: new Set([0]), // First info card open by default for immediate glanceability
+    statsAnimated: false,
     messages: [],
     replyQueue: []
   };
@@ -879,15 +918,18 @@ const UI_TEXT = {
   const els = {
     appShell: document.querySelector(".app-shell"),
     storePanel: document.getElementById("storePanel"),
+    chatPanel: document.querySelector(".chat-panel"),
     panelBackdrop: document.getElementById("panelBackdrop"),
     openInfoBtn: document.getElementById("openInfoBtn"),
     closeInfoBtn: document.getElementById("closeInfoBtn"),
     brandName: document.getElementById("brandName"),
     brandTagline: document.getElementById("brandTagline"),
     langSwitch: document.getElementById("langSwitch"),
+    langIndicator: document.getElementById("langIndicator"),
     storeName: document.getElementById("storeName"),
     storeTagline: document.getElementById("storeTagline"),
     storeTags: document.getElementById("storeTags"),
+    storeStats: document.getElementById("storeStats"),
     storeInfoList: document.getElementById("storeInfoList"),
     demoBadge: document.getElementById("demoBadge"),
     demoTitle: document.getElementById("demoTitle"),
@@ -913,17 +955,30 @@ const UI_TEXT = {
   };
 
   // Static inline icons (no external assets, no user input)
-  const svg = (paths) =>
-    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  const svg = (paths, cls = "") =>
+    `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
   const ICONS = {
-    arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>', "sample-arrow"),
+    arrowSm: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    chevron: svg('<path d="M6 9l6 6 6-6"/>', "accordion-chevron"),
     check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
-    thumb: svg('<path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zM7 11l4-8a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.3l-1.1 7a2 2 0 0 1-2 1.7H7"/>')
+    thumb: svg('<path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zM7 11l4-8a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.3l-1.1 7a2 2 0 0 1-2 1.7H7"/>'),
+    clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    pin: svg('<path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/>'),
+    receipt: svg('<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
+    card: svg('<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>'),
+    returnBox: svg('<path d="M3 10h11a5 5 0 0 1 0 10H7"/><path d="M7 6l-4 4 4 4"/>'),
+    luggage: svg('<rect x="6" y="7" width="12" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M9 11v5M15 11v5"/>')
   };
+
+  const INFO_CARD_ICONS = [ICONS.clock, ICONS.pin, ICONS.receipt, ICONS.card];
+  const SAMPLE_ICONS = [ICONS.receipt, ICONS.returnBox, ICONS.luggage];
 
   let msgIdCounter = 1;
   let typingTimer = null;
   let langAnimTimer = null;
+  let typewriterTimer = null;
+  let heroGreeting = null; // { pill, text, tag } of the welcome message on screen
 
   function getTimeString() {
     const now = new Date();
@@ -1060,6 +1115,111 @@ const UI_TEXT = {
     return bestFaq ? { type: "faq", item: bestFaq } : null;
   }
 
+  /** Sliding pill indicator inside the language switcher */
+  function positionLangIndicator() {
+    const indicator = els.langIndicator;
+    const activeBtn = els.langSwitch && els.langSwitch.querySelector(".lang-btn.is-active");
+    if (!indicator || !activeBtn) return;
+    const { offsetWidth, offsetLeft } = activeBtn;
+    indicator.style.width = `${offsetWidth}px`;
+    indicator.style.transform = `translateX(${offsetLeft}px)`;
+  }
+
+  /** Count-up animation for truthful stat numbers (runs once on boot) */
+  function animateStatValue(el, target) {
+    if (prefersReducedMotion()) {
+      el.textContent = String(target);
+      return;
+    }
+    const duration = 560;
+    const start = performance.now();
+    const tick = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (progress < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        el.textContent = String(target);
+      }
+    };
+    el.textContent = "0";
+    requestAnimationFrame(tick);
+  }
+
+  /** Rotating trilingual typewriter in welcome hero */
+  function stopTypewriter() {
+    if (typewriterTimer) {
+      clearTimeout(typewriterTimer);
+      typewriterTimer = null;
+    }
+  }
+
+  function showGreeting(greeting, length) {
+    const htmlLang = STORE_CONFIG[greeting.lang].htmlLang;
+    heroGreeting.text.lang = htmlLang;
+    heroGreeting.text.textContent = greeting.text.slice(0, length);
+    heroGreeting.tag.lang = htmlLang;
+    heroGreeting.tag.textContent = greeting.tag;
+  }
+
+  /** Stop on the full greeting in the current language (chat started, or reduced motion) */
+  function settleTypewriter() {
+    stopTypewriter();
+    if (!heroGreeting) return;
+    const greeting = HERO_GREETINGS.find((g) => g.lang === state.lang) || HERO_GREETINGS[0];
+    showGreeting(greeting, greeting.text.length);
+    heroGreeting.pill.classList.add("is-resting");
+  }
+
+  function startTypewriter() {
+    stopTypewriter();
+    if (!heroGreeting) return;
+    if (prefersReducedMotion() || state.messages.length > 1) {
+      settleTypewriter();
+      return;
+    }
+
+    const ordered = [
+      ...HERO_GREETINGS.filter((g) => g.lang === state.lang),
+      ...HERO_GREETINGS.filter((g) => g.lang !== state.lang)
+    ];
+    heroGreeting.pill.classList.remove("is-resting");
+
+    let idx = 0;
+    let charPos = 0;
+    let deleting = false;
+
+    const step = () => {
+      const current = ordered[idx];
+
+      if (!deleting) {
+        charPos += 1;
+        showGreeting(current, charPos);
+        if (charPos >= current.text.length) {
+          deleting = true;
+          typewriterTimer = setTimeout(step, 2200);
+          return;
+        }
+        typewriterTimer = setTimeout(step, 78);
+      } else {
+        charPos -= 1;
+        showGreeting(current, charPos);
+        if (charPos <= 0) {
+          deleting = false;
+          idx = (idx + 1) % ordered.length;
+          typewriterTimer = setTimeout(step, 260);
+          return;
+        }
+        typewriterTimer = setTimeout(step, 42);
+      }
+    };
+
+    // Start smoothly with the current language greeting typing in
+    showGreeting(ordered[0], 0);
+    typewriterTimer = setTimeout(step, 180);
+  }
+
   /** Build structured answer DOM fragment */
   function buildAnswerContent(answerObj) {
     const frag = document.createDocumentFragment();
@@ -1081,8 +1241,9 @@ const UI_TEXT = {
     if (Array.isArray(answerObj.bullets) && answerObj.bullets.length > 0) {
       const ul = document.createElement(answerObj.ordered ? "ol" : "ul");
       ul.className = answerObj.ordered ? "msg-bullets is-steps" : "msg-bullets";
-      for (const line of answerObj.bullets) {
+      answerObj.bullets.forEach((line, idx) => {
         const li = document.createElement("li");
+        li.style.setProperty("--i", String(idx));
         if (typeof line === "string") {
           li.textContent = line;
         } else {
@@ -1095,7 +1256,7 @@ const UI_TEXT = {
           li.append(lead, text);
         }
         ul.appendChild(li);
-      }
+      });
       frag.appendChild(ul);
     }
 
@@ -1107,6 +1268,132 @@ const UI_TEXT = {
     }
 
     return frag;
+  }
+
+  /** Render truthful stat chips in the left panel */
+  function renderStats(ui) {
+    if (!els.storeStats) return;
+    els.storeStats.setAttribute("aria-label", ui.stats.ariaLabel);
+    els.storeStats.innerHTML = "";
+
+    const items = [
+      { numeric: SUPPORTED_LANGS.length, label: ui.stats.languages },
+      { numeric: FAQ_DATA.length, label: ui.stats.topics },
+      { text: ui.stats.instantValue, label: ui.stats.instantLabel, isInstant: true }
+    ];
+
+    const shouldAnimate = !state.statsAnimated;
+    state.statsAnimated = true;
+
+    for (const item of items) {
+      const chip = document.createElement("div");
+      chip.className = "stat-chip glow-card";
+
+      const valEl = document.createElement("span");
+      valEl.className = `stat-value${item.isInstant ? " is-instant" : ""}`;
+      if (typeof item.numeric === "number") {
+        if (shouldAnimate) {
+          animateStatValue(valEl, item.numeric);
+        } else {
+          valEl.textContent = String(item.numeric);
+        }
+      } else {
+        valEl.textContent = item.text;
+      }
+
+      const labelEl = document.createElement("span");
+      labelEl.className = "stat-label";
+      labelEl.textContent = item.label;
+
+      chip.append(valEl, labelEl);
+      els.storeStats.appendChild(chip);
+    }
+  }
+
+  /** Render expandable accordion store info cards */
+  function renderStoreAccordions(store, ui) {
+    els.storeInfoList.innerHTML = "";
+    store.infoCards.forEach((card, index) => {
+      const isOpen = state.openAccordions.has(index);
+      const panelId = `store-acc-panel-${index}`;
+      const triggerId = `store-acc-btn-${index}`;
+      const faqId = card.faqId || INFO_CARD_FAQ_IDS[index] || null;
+
+      const cardEl = document.createElement("div");
+      cardEl.className = `accordion-card glow-card${isOpen ? " is-open" : ""}`;
+
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.id = triggerId;
+      trigger.className = "accordion-trigger";
+      trigger.setAttribute("aria-expanded", String(isOpen));
+      trigger.setAttribute("aria-controls", panelId);
+
+      const left = document.createElement("span");
+      left.className = "accordion-trigger-left";
+
+      const iconWrap = document.createElement("span");
+      iconWrap.className = "accordion-icon";
+      iconWrap.innerHTML = INFO_CARD_ICONS[index % INFO_CARD_ICONS.length];
+
+      const label = document.createElement("span");
+      label.className = "accordion-label";
+      label.textContent = card.label;
+
+      left.append(iconWrap, label);
+      trigger.appendChild(left);
+      trigger.insertAdjacentHTML("beforeend", ICONS.chevron);
+
+      const body = document.createElement("div");
+      body.id = panelId;
+      body.className = "accordion-body";
+      body.setAttribute("role", "region");
+      body.setAttribute("aria-labelledby", triggerId);
+
+      const bodyInner = document.createElement("div");
+      bodyInner.className = "accordion-body-inner";
+
+      const valEl = document.createElement("p");
+      valEl.className = "accordion-value";
+      valEl.textContent = card.value;
+      bodyInner.appendChild(valEl);
+
+      if (faqId && FAQ_DATA.some((f) => f.id === faqId)) {
+        const askBtn = document.createElement("button");
+        askBtn.type = "button";
+        askBtn.className = "accordion-ask-btn";
+        askBtn.tabIndex = isOpen ? 0 : -1;
+        askBtn.textContent = ui.accordionAsk;
+        askBtn.insertAdjacentHTML("beforeend", ICONS.arrowSm);
+        askBtn.addEventListener("click", () => {
+          if (isMobileViewport()) {
+            setStoreDrawer(false);
+          }
+          handleFaqClick(faqId);
+        });
+        bodyInner.appendChild(askBtn);
+      }
+
+      body.appendChild(bodyInner);
+
+      trigger.addEventListener("click", () => {
+        const nowOpen = !state.openAccordions.has(index);
+        if (nowOpen) {
+          state.openAccordions.add(index);
+        } else {
+          state.openAccordions.delete(index);
+        }
+        cardEl.classList.toggle("is-open", nowOpen);
+        trigger.setAttribute("aria-expanded", String(nowOpen));
+        const askBtn = bodyInner.querySelector(".accordion-ask-btn");
+        if (askBtn) {
+          askBtn.tabIndex = nowOpen ? 0 : -1;
+        }
+      });
+
+      cardEl.append(trigger, body);
+      els.storeInfoList.appendChild(cardEl);
+    });
   }
 
   /** Render static chrome (sidebar, header, quick FAQ chips, composer) */
@@ -1144,23 +1431,8 @@ const UI_TEXT = {
       els.storeTags.appendChild(span);
     }
 
-    els.storeInfoList.innerHTML = "";
-    for (const card of store.infoCards) {
-      const box = document.createElement("div");
-      box.className = "store-info-item";
-
-      const labelEl = document.createElement("dt");
-      labelEl.className = "store-info-label";
-      labelEl.textContent = card.label;
-
-      const valEl = document.createElement("dd");
-      valEl.className = "store-info-value";
-      valEl.textContent = card.value;
-
-      box.appendChild(labelEl);
-      box.appendChild(valEl);
-      els.storeInfoList.appendChild(box);
-    }
+    renderStats(ui);
+    renderStoreAccordions(store, ui);
 
     els.botName.textContent = store.botName;
     els.botStatus.textContent = store.botStatus;
@@ -1172,6 +1444,8 @@ const UI_TEXT = {
     els.langJaBtn.setAttribute("aria-pressed", String(lang === "ja"));
     els.langZhBtn.classList.toggle("is-active", lang === "zh");
     els.langZhBtn.setAttribute("aria-pressed", String(lang === "zh"));
+
+    requestAnimationFrame(positionLangIndicator);
 
     els.resetChatBtn.title = ui.resetTitle;
     els.resetChatBtn.setAttribute("aria-label", ui.resetTitle);
@@ -1187,6 +1461,7 @@ const UI_TEXT = {
       btn.type = "button";
       btn.className = "faq-chip";
       btn.dataset.faqId = faq.id;
+      btn.tabIndex = state.faqCollapsed ? -1 : 0;
 
       btn.textContent = faq[lang].label;
       btn.addEventListener("click", () => handleFaqClick(faq.id));
@@ -1210,7 +1485,7 @@ const UI_TEXT = {
     row.dataset.msgId = String(msg.id);
 
     const bubble = document.createElement("div");
-    bubble.className = "msg-bubble";
+    bubble.className = msg.role === "bot" ? "msg-bubble glow-card" : "msg-bubble";
 
     if (msg.role === "user") {
       if (msg.kind === "faq_user") {
@@ -1279,13 +1554,59 @@ const UI_TEXT = {
     return row;
   }
 
-  /** Opening screen: greeting plus three real questions that show free-text matching */
+  /** Fixed-size slot: hidden copies of all three texts reserve the widest one, so typing never moves the page */
+  function createGreetingSlot(className, pick, ...liveNodes) {
+    const slot = document.createElement("span");
+    slot.className = `greeting-slot ${className}`;
+    for (const greeting of HERO_GREETINGS) {
+      const sizer = document.createElement("span");
+      sizer.className = "greeting-sizer";
+      sizer.lang = STORE_CONFIG[greeting.lang].htmlLang;
+      sizer.textContent = pick(greeting);
+      slot.appendChild(sizer);
+    }
+    const line = document.createElement("span");
+    line.className = "greeting-line";
+    line.append(...liveNodes);
+    slot.appendChild(line);
+    return slot;
+  }
+
+  /** Opening hero: rotating trilingual greeting + gradient headline + 3 tactile example cards */
   function createWelcomeNode(row, store, ui) {
     row.classList.add("is-welcome");
+
+    const eyebrow = document.createElement("div");
+    eyebrow.className = "welcome-eyebrow";
+
+    const pill = document.createElement("span");
+    pill.className = "welcome-greeting-pill";
+    // Decorative: the headline below already greets, so screen readers skip the typing
+    pill.setAttribute("aria-hidden", "true");
+
+    const dot = document.createElement("span");
+    dot.className = "welcome-greeting-dot";
+
+    const typeText = document.createElement("span");
+    typeText.className = "typewriter-text";
+
+    const caret = document.createElement("span");
+    caret.className = "typewriter-caret";
+
+    const langTag = document.createElement("span");
+
+    pill.append(
+      dot,
+      createGreetingSlot("typewriter-slot", (g) => g.text, typeText, caret),
+      createGreetingSlot("welcome-lang-tag", (g) => g.tag, langTag)
+    );
+    heroGreeting = { pill, text: typeText, tag: langTag };
 
     const brand = document.createElement("p");
     brand.className = "welcome-brand";
     brand.textContent = `${store.brandName} · ${store.brandTagline}`;
+
+    eyebrow.append(pill, brand);
 
     const title = document.createElement("h2");
     title.className = "welcome-title";
@@ -1304,8 +1625,21 @@ const UI_TEXT = {
     ui.samples.forEach((question, index) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "sample-btn";
-      btn.textContent = question;
+      btn.className = "sample-btn glow-card";
+      btn.style.setProperty("--i", String(index));
+
+      const lead = document.createElement("span");
+      lead.className = "sample-btn-lead";
+
+      const icon = document.createElement("span");
+      icon.className = "sample-icon";
+      icon.innerHTML = SAMPLE_ICONS[index % SAMPLE_ICONS.length];
+
+      const textSpan = document.createElement("span");
+      textSpan.textContent = question;
+
+      lead.append(icon, textSpan);
+      btn.appendChild(lead);
       btn.insertAdjacentHTML("beforeend", ICONS.arrow);
       btn.addEventListener("click", () => handleSampleClick(index));
       list.appendChild(btn);
@@ -1315,7 +1649,11 @@ const UI_TEXT = {
     note.className = "welcome-note";
     note.textContent = ui.welcomeNote;
 
-    row.append(brand, title, body, label, list, note);
+    // The fictional-store note comes before the examples, so small screens show it without scrolling
+    row.append(eyebrow, title, body, note, label, list);
+
+    // Start rotating trilingual typewriter once attached to DOM
+    requestAnimationFrame(startTypewriter);
     return row;
   }
 
@@ -1353,7 +1691,8 @@ const UI_TEXT = {
       fbBtn.addEventListener("click", () => {
         msg.feedback = msg.feedback === "up" ? null : "up";
         updateMessageNodeInPlace(msg, null);
-        els.chatMessages.querySelector(`.msg-row[data-msg-id="${msg.id}"] .feedback-btn`).focus({ preventScroll: true });
+        const btn = els.chatMessages.querySelector(`.msg-row[data-msg-id="${msg.id}"] .feedback-btn`);
+        if (btn) btn.focus({ preventScroll: true });
       });
       fbGroup.appendChild(fbBtn);
       actions.appendChild(fbGroup);
@@ -1410,7 +1749,7 @@ const UI_TEXT = {
     typingRow.className = "msg-row is-bot is-entering";
     typingRow.id = "typingIndicatorRow";
     typingRow.innerHTML = `
-      <div class="msg-bubble">
+      <div class="msg-bubble is-typing">
         <div class="typing-dots" role="img" aria-label="${UI_TEXT[state.lang].ariaTyping}">
           <span></span><span></span><span></span>
         </div>
@@ -1438,6 +1777,7 @@ const UI_TEXT = {
   /** Append one new message cleanly without re-rendering prior history */
   function appendMessage(msg) {
     state.messages.push(msg);
+    if (state.messages.length === 2) settleTypewriter();
     removeTypingNode();
     const node = createMessageNode(msg, true);
     els.chatMessages.appendChild(node);
@@ -1448,16 +1788,19 @@ const UI_TEXT = {
     scrollNewMessageIntoView(node);
   }
 
-  /** Full re-render ONLY when switching language or resetting chat (no flicker animation) */
-  function renderAllMessages(scrollToBottom) {
-    const container = els.chatMessages;
-    // Keep the message being read in place: its height differs between languages
-    const top = container.getBoundingClientRect().top;
-    const anchor = [...container.querySelectorAll(".msg-row[data-msg-id]")].find(
-      (row) => row.getBoundingClientRect().bottom > top + 8
+  /** The message being read (first visible one) and its distance from the top of the chat area */
+  function getReadingAnchor() {
+    const top = els.chatMessages.getBoundingClientRect().top;
+    const row = [...els.chatMessages.querySelectorAll(".msg-row[data-msg-id]")].find(
+      (node) => node.getBoundingClientRect().bottom > top + 8
     );
-    const anchorId = anchor ? anchor.dataset.msgId : null;
-    const anchorGap = anchor ? anchor.getBoundingClientRect().top - top : 0;
+    return row ? { id: row.dataset.msgId, gap: row.getBoundingClientRect().top - top } : null;
+  }
+
+  /** Full re-render ONLY when switching language or resetting chat (no flicker animation) */
+  function renderAllMessages(anchor) {
+    stopTypewriter();
+    const container = els.chatMessages;
 
     container.innerHTML = "";
     for (const msg of state.messages) {
@@ -1468,13 +1811,14 @@ const UI_TEXT = {
     }
     container.classList.toggle("is-fresh", state.messages.length === 1);
 
-    const target = anchorId && container.querySelector(`.msg-row[data-msg-id="${anchorId}"]`);
-    if (scrollToBottom) {
-      container.scrollTop = state.messages.length === 1 ? 0 : container.scrollHeight;
-    } else if (target) {
+    // Keep the message being read in place: its height differs between languages
+    const target = anchor && container.querySelector(`.msg-row[data-msg-id="${anchor.id}"]`);
+    if (target) {
       container.style.scrollBehavior = "auto";
-      container.scrollTop = target.offsetTop - Math.min(anchorGap, 12);
+      container.scrollTop = target.offsetTop - Math.min(anchor.gap, 12);
       container.style.scrollBehavior = "";
+    } else {
+      container.scrollTop = 0;
     }
   }
 
@@ -1580,6 +1924,8 @@ const UI_TEXT = {
 
   function setLanguage(nextLang) {
     if (!SUPPORTED_LANGS.includes(nextLang) || state.lang === nextLang) return;
+    // Measured first: the new language's font reflows the old messages
+    const anchor = getReadingAnchor();
     state.lang = nextLang;
 
     // Clear alt-language drawer if it matches the newly selected primary language
@@ -1604,7 +1950,7 @@ const UI_TEXT = {
     }
 
     renderChrome();
-    renderAllMessages(false);
+    renderAllMessages(anchor);
   }
 
   function resetConversation() {
@@ -1622,7 +1968,7 @@ const UI_TEXT = {
         time: getTimeString()
       }
     ];
-    renderAllMessages(true);
+    renderAllMessages(null);
   }
 
   function isMobileViewport() {
@@ -1631,6 +1977,7 @@ const UI_TEXT = {
 
   function setStoreDrawer(open) {
     const shouldOpen = Boolean(open) && isMobileViewport();
+    const focusWasInside = els.storePanel.contains(document.activeElement);
     els.storePanel.classList.toggle("is-open", shouldOpen);
     els.panelBackdrop.hidden = !shouldOpen;
     els.openInfoBtn.setAttribute("aria-expanded", String(shouldOpen));
@@ -1638,7 +1985,7 @@ const UI_TEXT = {
 
     if (shouldOpen) {
       els.closeInfoBtn.focus();
-    } else if (document.activeElement === els.closeInfoBtn) {
+    } else if (focusWasInside) {
       els.openInfoBtn.focus();
     }
   }
@@ -1649,16 +1996,49 @@ const UI_TEXT = {
       els.storePanel.setAttribute("aria-hidden", String(hidden));
       if ("inert" in els.storePanel) {
         els.storePanel.inert = hidden;
+        els.chatPanel.inert = isOpen; // keyboard focus stays in the open drawer
       }
     } else {
       els.storePanel.removeAttribute("aria-hidden");
       if ("inert" in els.storePanel) {
         els.storePanel.inert = false;
+        els.chatPanel.inert = false;
       }
       els.storePanel.classList.remove("is-open");
       els.panelBackdrop.hidden = true;
       els.openInfoBtn.setAttribute("aria-expanded", "false");
     }
+  }
+
+  // Desktop cursor-following glow: one shared element moved with transform, so the card's
+  // own content is never restyled or repainted. At most one read + write per frame.
+  const finePointerQuery = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)") : null;
+  const glow = document.createElement("span");
+  glow.className = "cursor-glow";
+  glow.setAttribute("aria-hidden", "true");
+  let glowEvent = null;
+  function updateGlow() {
+    const { target, clientX, clientY } = glowEvent;
+    glowEvent = null;
+    const card = target && target.closest ? target.closest(".glow-card") : null;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    glow.style.transform = `translate(${clientX - rect.left}px, ${clientY - rect.top}px)`;
+    if (glow.parentNode !== card) card.appendChild(glow);
+  }
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      if (prefersReducedMotion() || (finePointerQuery && !finePointerQuery.matches)) return;
+      if (!glowEvent) requestAnimationFrame(updateGlow);
+      glowEvent = event;
+    },
+    { passive: true }
+  );
+
+  // Follow the system's reduced-motion setting if it changes while the page is open
+  if (motionQuery && motionQuery.addEventListener) {
+    motionQuery.addEventListener("change", startTypewriter);
   }
 
   // Event bindings
@@ -1685,7 +2065,19 @@ const UI_TEXT = {
 
   window.addEventListener("resize", () => {
     syncDrawerAccessibility(els.storePanel.classList.contains("is-open"));
+    positionLangIndicator();
   });
+
+  if (typeof ResizeObserver === "function" && els.langSwitch) {
+    new ResizeObserver(positionLangIndicator).observe(els.langSwitch);
+  }
+
+  // Remove boot choreography class once initial entrance finishes
+  setTimeout(() => {
+    if (els.appShell) {
+      els.appShell.classList.remove("is-booting");
+    }
+  }, 800);
 
   // Expose matching helper for automated verification without polluting UI
   window.__CHATBOT_DEMO__ = {
@@ -1693,7 +2085,8 @@ const UI_TEXT = {
     getState: () => ({
       lang: state.lang,
       messageCount: state.messages.length,
-      queueLength: state.replyQueue.length
+      queueLength: state.replyQueue.length,
+      openAccordions: [...state.openAccordions]
     })
   };
 
