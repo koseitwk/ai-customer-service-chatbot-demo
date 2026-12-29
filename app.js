@@ -909,6 +909,7 @@ const UI_TEXT = {
     lang: getInitialLang(),
     faqCollapsed: false,
     isTyping: false,
+    activeFaqId: null,
     openAccordions: new Set([0]), // First info card open by default for immediate glanceability
     statsAnimated: false,
     messages: [],
@@ -929,7 +930,9 @@ const UI_TEXT = {
     storeName: document.getElementById("storeName"),
     storeTagline: document.getElementById("storeTagline"),
     storeTags: document.getElementById("storeTags"),
+    statsEyebrow: document.getElementById("statsEyebrow"),
     storeStats: document.getElementById("storeStats"),
+    infoEyebrow: document.getElementById("infoEyebrow"),
     storeInfoList: document.getElementById("storeInfoList"),
     demoBadge: document.getElementById("demoBadge"),
     demoTitle: document.getElementById("demoTitle"),
@@ -968,11 +971,54 @@ const UI_TEXT = {
     receipt: svg('<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
     card: svg('<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>'),
     returnBox: svg('<path d="M3 10h11a5 5 0 0 1 0 10H7"/><path d="M7 6l-4 4 4 4"/>'),
-    luggage: svg('<rect x="6" y="7" width="12" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M9 11v5M15 11v5"/>')
+    luggage: svg('<rect x="6" y="7" width="12" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M9 11v5M15 11v5"/>'),
+    wifi: svg('<path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor" stroke="none"/>'),
+    gift: svg('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M12 8H8.5a2 2 0 1 1 0-4C11 4 12 8 12 8zM12 8h3.5a2 2 0 1 0 0-4C13 4 12 8 12 8z"/>'),
+    restroom: svg('<circle cx="9" cy="6" r="2"/><path d="M7 10h4v5l-1 5H8l-1-5z"/><circle cx="16" cy="6" r="2"/><path d="M14 10h4l1 5h-2l-1 5h-2l-1-5h-1z"/>')
   };
 
   const INFO_CARD_ICONS = [ICONS.clock, ICONS.pin, ICONS.receipt, ICONS.card];
   const SAMPLE_ICONS = [ICONS.receipt, ICONS.returnBox, ICONS.luggage];
+  const FAQ_ICONS = {
+    hours: ICONS.clock,
+    taxfree: ICONS.receipt,
+    payment: ICONS.card,
+    returns: ICONS.returnBox,
+    wifi: ICONS.wifi,
+    luggage: ICONS.luggage,
+    recommend: ICONS.gift,
+    access: ICONS.pin,
+    restroom: ICONS.restroom
+  };
+
+  // Non-destructive typographic emphasis for key hours, prices, limits, and dates
+  // Preserves exact textContent character-for-character while styling key numbers.
+  const KEY_TOKEN_RE =
+    /(¥5,000|5,000円|5,000\s*日元|10:00(?:\s*to\s*|[–～])21:00|11:00[–～]19:00|10:30[–～]14:00|10:00[–～]20:30|20:30|20:45|20:00|90\s*days|90日|90\s*天|7\s*days|7日|7\s*天|28\s*inches|28インチ|28\s*寸|November\s+1,\s+2026|2026年11月1日|2026\s*年\s*11\s*月\s*1\s*日)/g;
+
+  function appendEmphasizedText(parent, text) {
+    const str = String(text || "");
+    let last = 0;
+    KEY_TOKEN_RE.lastIndex = 0;
+    let match;
+    while ((match = KEY_TOKEN_RE.exec(str)) !== null) {
+      // Never highlight part of a longer number ("15,000円", "17 days", "27日")
+      const before = str[match.index - 1] || "";
+      const after = str[match.index + match[0].length] || "";
+      if (/[\d,.:]/.test(before) || (/\d$/.test(match[0]) && /\d/.test(after))) continue;
+      if (match.index > last) {
+        parent.appendChild(document.createTextNode(str.slice(last, match.index)));
+      }
+      const span = document.createElement("span");
+      span.className = "key-num";
+      span.textContent = match[0];
+      parent.appendChild(span);
+      last = match.index + match[0].length;
+    }
+    if (last < str.length) {
+      parent.appendChild(document.createTextNode(str.slice(last)));
+    }
+  }
 
   let msgIdCounter = 1;
   let typingTimer = null;
@@ -1197,21 +1243,23 @@ const UI_TEXT = {
         charPos += 1;
         showGreeting(current, charPos);
         if (charPos >= current.text.length) {
+          // One round only, under 5 seconds in total (WCAG 2.2.2), then rest on the page language
+          const isLast = idx === ordered.length - 1;
           deleting = true;
-          typewriterTimer = setTimeout(step, 2200);
+          typewriterTimer = setTimeout(isLast ? settleTypewriter : step, 700);
           return;
         }
-        typewriterTimer = setTimeout(step, 78);
+        typewriterTimer = setTimeout(step, 60);
       } else {
         charPos -= 1;
         showGreeting(current, charPos);
         if (charPos <= 0) {
           deleting = false;
           idx = (idx + 1) % ordered.length;
-          typewriterTimer = setTimeout(step, 260);
+          typewriterTimer = setTimeout(step, 150);
           return;
         }
-        typewriterTimer = setTimeout(step, 42);
+        typewriterTimer = setTimeout(step, 30);
       }
     };
 
@@ -1234,7 +1282,7 @@ const UI_TEXT = {
     if (answerObj.body) {
       const bodyEl = document.createElement("p");
       bodyEl.className = "msg-text";
-      bodyEl.textContent = answerObj.body;
+      appendEmphasizedText(bodyEl, answerObj.body);
       frag.appendChild(bodyEl);
     }
 
@@ -1245,14 +1293,14 @@ const UI_TEXT = {
         const li = document.createElement("li");
         li.style.setProperty("--i", String(idx));
         if (typeof line === "string") {
-          li.textContent = line;
+          appendEmphasizedText(li, line);
         } else {
           const lead = document.createElement("strong");
           lead.className = "msg-lead";
           lead.textContent = line.lead;
           const text = document.createElement("span");
           text.className = "msg-lead-text";
-          text.textContent = line.text;
+          appendEmphasizedText(text, line.text);
           li.append(lead, text);
         }
         ul.appendChild(li);
@@ -1263,7 +1311,7 @@ const UI_TEXT = {
     if (answerObj.tip) {
       const tipEl = document.createElement("div");
       tipEl.className = "msg-tip";
-      tipEl.textContent = answerObj.tip;
+      appendEmphasizedText(tipEl, answerObj.tip);
       frag.appendChild(tipEl);
     }
 
@@ -1355,7 +1403,7 @@ const UI_TEXT = {
 
       const valEl = document.createElement("p");
       valEl.className = "accordion-value";
-      valEl.textContent = card.value;
+      appendEmphasizedText(valEl, card.value);
       bodyInner.appendChild(valEl);
 
       if (faqId && FAQ_DATA.some((f) => f.id === faqId)) {
@@ -1431,6 +1479,13 @@ const UI_TEXT = {
       els.storeTags.appendChild(span);
     }
 
+    if (els.statsEyebrow) {
+      els.statsEyebrow.textContent = ui.stats.ariaLabel;
+    }
+    if (els.infoEyebrow) {
+      els.infoEyebrow.textContent = ui.ariaStoreInfo;
+    }
+
     renderStats(ui);
     renderStoreAccordions(store, ui);
 
@@ -1459,11 +1514,22 @@ const UI_TEXT = {
     for (const faq of FAQ_DATA) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "faq-chip";
+      btn.className = `faq-chip${state.activeFaqId === faq.id ? " is-active" : ""}`;
       btn.dataset.faqId = faq.id;
       btn.tabIndex = state.faqCollapsed ? -1 : 0;
 
-      btn.textContent = faq[lang].label;
+      if (FAQ_ICONS[faq.id]) {
+        const iconSpan = document.createElement("span");
+        iconSpan.className = "faq-chip-icon";
+        iconSpan.setAttribute("aria-hidden", "true");
+        iconSpan.innerHTML = FAQ_ICONS[faq.id];
+        btn.appendChild(iconSpan);
+      }
+
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = faq[lang].label;
+      btn.appendChild(labelSpan);
+
       btn.addEventListener("click", () => handleFaqClick(faq.id));
       els.quickFaqList.appendChild(btn);
     }
@@ -1472,6 +1538,7 @@ const UI_TEXT = {
     els.sendBtn.setAttribute("aria-label", ui.send);
     els.sendBtnText.textContent = ui.send;
     els.composerHint.textContent = ui.composerHint;
+    syncMotionButton();
   }
 
   /** Build a single message DOM element (allows incremental append without history flicker) */
@@ -1572,9 +1639,32 @@ const UI_TEXT = {
     return slot;
   }
 
-  /** Opening hero: rotating trilingual greeting + gradient headline + 3 tactile example cards */
+  function syncActiveFaqChip() {
+    if (!els.quickFaqList) return;
+    for (const chip of els.quickFaqList.querySelectorAll(".faq-chip")) {
+      chip.classList.toggle("is-active", chip.dataset.faqId === state.activeFaqId);
+    }
+  }
+
+  /** Opening hero: rotating trilingual greeting + editorial headline + 3 tactile example cards */
   function createWelcomeNode(row, store, ui) {
     row.classList.add("is-welcome");
+
+    const motif = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    motif.setAttribute("class", "welcome-motif");
+    motif.setAttribute("viewBox", "0 0 120 120");
+    motif.setAttribute("fill", "none");
+    motif.setAttribute("aria-hidden", "true");
+    motif.innerHTML =
+      '<g fill="currentColor">' +
+      '<path d="M60 16C66 22 70 32 69 44C68 51 63 56 60 58C57 56 52 51 51 44C50 32 54 22 60 16Z"/>' +
+      '<path d="M60 16C66 22 70 32 69 44C68 51 63 56 60 58C57 56 52 51 51 44C50 32 54 22 60 16Z" transform="rotate(72 60 60)"/>' +
+      '<path d="M60 16C66 22 70 32 69 44C68 51 63 56 60 58C57 56 52 51 51 44C50 32 54 22 60 16Z" transform="rotate(144 60 60)"/>' +
+      '<path d="M60 16C66 22 70 32 69 44C68 51 63 56 60 58C57 56 52 51 51 44C50 32 54 22 60 16Z" transform="rotate(216 60 60)"/>' +
+      '<path d="M60 16C66 22 70 32 69 44C68 51 63 56 60 58C57 56 52 51 51 44C50 32 54 22 60 16Z" transform="rotate(288 60 60)"/>' +
+      '<circle cx="60" cy="60" r="4"/>' +
+      "</g>";
+    row.appendChild(motif);
 
     const eyebrow = document.createElement("div");
     eyebrow.className = "welcome-eyebrow";
@@ -1867,6 +1957,9 @@ const UI_TEXT = {
     const faq = FAQ_DATA.find((f) => f.id === faqId);
     if (!faq) return;
 
+    state.activeFaqId = faq.id;
+    syncActiveFaqChip();
+
     appendMessage({
       id: msgIdCounter++,
       role: "user",
@@ -1914,10 +2007,16 @@ const UI_TEXT = {
   function enqueueMatchedReply(text) {
     const matched = findBestMatch(text);
     if (matched && matched.type === "faq") {
+      state.activeFaqId = matched.item.id;
+      syncActiveFaqChip();
       enqueueBotReply({ kind: "faq_bot", faqId: matched.item.id });
     } else if (matched && matched.type === "smalltalk") {
+      state.activeFaqId = null;
+      syncActiveFaqChip();
       enqueueBotReply({ kind: "smalltalk_bot", talkId: matched.item.id });
     } else {
+      state.activeFaqId = null;
+      syncActiveFaqChip();
       enqueueBotReply({ kind: "fallback" });
     }
   }
@@ -1960,6 +2059,8 @@ const UI_TEXT = {
     }
     state.replyQueue = [];
     state.isTyping = false;
+    state.activeFaqId = null;
+    syncActiveFaqChip();
     state.messages = [
       {
         id: msgIdCounter++,
@@ -2040,6 +2141,51 @@ const UI_TEXT = {
   if (motionQuery && motionQuery.addEventListener) {
     motionQuery.addEventListener("change", startTypewriter);
   }
+
+  // Manual pause for the falling petals (WCAG 2.2.2). Shown on desktop only; phones have no petals.
+  const MOTION_STORAGE_KEY = "shaun_demo_motion";
+  const MOTION_LABELS = {
+    en: { pause: "Pause background animation", play: "Resume background animation" },
+    ja: { pause: "背景アニメーションを一時停止", play: "背景アニメーションを再開" },
+    zh: { pause: "暂停背景动画", play: "继续播放背景动画" }
+  };
+  const motionBtn = document.getElementById("motionBtn");
+  let motionPaused = false;
+  try {
+    motionPaused = window.localStorage.getItem(MOTION_STORAGE_KEY) === "off";
+  } catch (_) {}
+
+  function syncMotionButton() {
+    document.documentElement.classList.toggle("is-motion-paused", motionPaused);
+    if (!motionBtn) return;
+    const label = MOTION_LABELS[state.lang][motionPaused ? "play" : "pause"];
+    motionBtn.title = label;
+    motionBtn.setAttribute("aria-label", label);
+    motionBtn.innerHTML = motionPaused ? svg('<path d="M8 5l11 7-11 7z"/>') : svg('<path d="M9 5v14M15 5v14"/>');
+  }
+
+  if (motionBtn) {
+    motionBtn.addEventListener("click", () => {
+      motionPaused = !motionPaused;
+      try {
+        window.localStorage.setItem(MOTION_STORAGE_KEY, motionPaused ? "off" : "on");
+      } catch (_) {}
+      syncMotionButton();
+    });
+  }
+
+  // Pause falling sakura petals & typewriter cleanly when tab is hidden
+  function syncVisibilityState() {
+    const hidden = Boolean(document.hidden);
+    document.documentElement.classList.toggle("is-page-hidden", hidden);
+    if (hidden) {
+      stopTypewriter();
+    } else if (heroGreeting && !heroGreeting.pill.classList.contains("is-resting")) {
+      startTypewriter();
+    }
+  }
+  document.addEventListener("visibilitychange", syncVisibilityState);
+  syncVisibilityState();
 
   // Event bindings
   els.langEnBtn.addEventListener("click", () => setLanguage("en"));
