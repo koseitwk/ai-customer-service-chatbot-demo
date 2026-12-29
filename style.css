@@ -735,6 +735,32 @@ body {
   color: var(--text-muted);
 }
 
+/* 仅对屏幕阅读器可见的辅助标签 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 键盘导航可见焦点样式 */
+button:focus-visible,
+.lang-btn:focus-visible,
+.icon-btn:focus-visible,
+.faq-chip:focus-visible,
+.inline-chip:focus-visible,
+.translate-btn:focus-visible,
+.text-toggle-btn:focus-visible,
+.send-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* 遮罩层 */
 .panel-backdrop {
   position: fixed;
@@ -889,5 +915,28 @@ body {
 
   .composer-hint {
     display: none;
+  }
+}
+
+/* 尊重系统的减少动态效果偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .chat-messages {
+    scroll-behavior: auto;
+  }
+
+  .msg-row,
+  .typing-dots span {
+    animation: none;
+  }
+
+  .store-panel,
+  .lang-btn,
+  .icon-btn,
+  .translate-btn,
+  .inline-chip,
+  .faq-chip,
+  .chat-input,
+  .send-btn {
+    transition: none;
   }
 }

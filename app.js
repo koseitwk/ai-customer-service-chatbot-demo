@@ -430,6 +430,8 @@ const UI_TEXT = {
     ariaOpenInfo: "查看店铺信息",
     ariaCloseInfo: "关闭店铺信息",
     ariaQuickFaq: "常见问题",
+    ariaChatLog: "聊天记录",
+    ariaInputLabel: "输入关键词提问",
     showAltLang: "查看日本語原文",
     hideAltLang: "收起日本語原文",
     altLangTag: "日本語",
@@ -454,6 +456,8 @@ const UI_TEXT = {
     ariaOpenInfo: "店舗情報を表示",
     ariaCloseInfo: "店舗情報を閉じる",
     ariaQuickFaq: "よくある質問",
+    ariaChatLog: "チャット履歴",
+    ariaInputLabel: "キーワードで質問を入力",
     showAltLang: "中国語訳を見る",
     hideAltLang: "中国語訳を閉じる",
     altLangTag: "中文",
@@ -500,6 +504,7 @@ const UI_TEXT = {
     toggleFaqBtn: document.getElementById("toggleFaqBtn"),
     quickFaqList: document.getElementById("quickFaqList"),
     chatForm: document.getElementById("chatForm"),
+    chatInputLabel: document.getElementById("chatInputLabel"),
     chatInput: document.getElementById("chatInput"),
     sendBtn: document.getElementById("sendBtn"),
     sendBtnText: document.getElementById("sendBtnText"),
@@ -636,6 +641,10 @@ const UI_TEXT = {
     els.openInfoBtn.setAttribute("aria-label", ui.ariaOpenInfo);
     els.closeInfoBtn.setAttribute("aria-label", ui.ariaCloseInfo);
     els.quickFaqBar.setAttribute("aria-label", ui.ariaQuickFaq);
+    els.chatMessages.setAttribute("aria-label", ui.ariaChatLog);
+    if (els.chatInputLabel) {
+      els.chatInputLabel.textContent = ui.ariaInputLabel;
+    }
     els.storeName.textContent = store.storeName;
     els.storeTagline.textContent = store.storeTagline;
     els.demoTitle.textContent = store.demoTitle;
@@ -939,6 +948,12 @@ const UI_TEXT = {
   function setStoreDrawer(open) {
     els.storePanel.classList.toggle("is-open", open);
     els.panelBackdrop.hidden = !open;
+    els.openInfoBtn.setAttribute("aria-expanded", String(open));
+    if (open) {
+      els.closeInfoBtn.focus();
+    } else if (document.activeElement === els.closeInfoBtn) {
+      els.openInfoBtn.focus();
+    }
   }
 
   // 事件绑定

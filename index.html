@@ -51,7 +51,7 @@
     <main class="chat-panel">
       <header class="chat-header">
         <div class="chat-header-left">
-          <button type="button" class="icon-btn mobile-only" id="openInfoBtn" aria-label="查看店铺信息">
+          <button type="button" class="icon-btn mobile-only" id="openInfoBtn" aria-label="查看店铺信息" aria-controls="storePanel" aria-expanded="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 9.5L12 4l9 5.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z" />
               <path d="M9 21V12h6v9" />
@@ -95,13 +95,13 @@
       </header>
 
       <!-- 聊天记录区 -->
-      <section class="chat-messages" id="chatMessages" aria-live="polite"></section>
+      <section class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text" aria-label="聊天记录"></section>
 
       <!-- 快捷预设问题区（8大高频问题） -->
       <section class="quick-faq-bar" id="quickFaqBar" aria-label="常见问题">
         <div class="quick-faq-head">
           <span class="quick-faq-label" id="quickFaqLabel">常见问题（点击即答）</span>
-          <button type="button" class="text-toggle-btn" id="toggleFaqBtn" aria-expanded="true">收起</button>
+          <button type="button" class="text-toggle-btn" id="toggleFaqBtn" aria-controls="quickFaqList" aria-expanded="true">收起</button>
         </div>
         <div class="quick-faq-list" id="quickFaqList"></div>
       </section>
@@ -109,6 +109,7 @@
       <!-- 底部输入框 -->
       <footer class="chat-footer">
         <form class="chat-composer" id="chatForm" novalidate>
+          <label for="chatInput" class="sr-only" id="chatInputLabel">输入关键词提问</label>
           <input
             type="text"
             id="chatInput"
