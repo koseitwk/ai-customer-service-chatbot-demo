@@ -1,92 +1,129 @@
 /**
  * ============================================================================
- * 日中双语店铺客服演示 - 数据区与核心逻辑
- * 纯前端离线运行，无需任何 API Key 或后端服务器。
+ * Shaun Automation — AI Customer Service | Trilingual Retail Demo (EN / JA / ZH)
+ * Zero-dependency static site — runs offline with no API keys or backend.
  *
- * 【如何给真实客户定制？】
- * 只需修改下面第 1 区的 STORE_CONFIG（店铺基本信息）和第 2 区的 FAQ_DATA（问答内容），
- * 保存后刷新 index.html 即可立即生效。
+ * [How to customize for a client]
+ * Edit Section 1 (STORE_CONFIG) and Section 2 (FAQ_DATA), save, and refresh
+ * index.html. Welcome messages, greetings, and contact guidance automatically
+ * read from STORE_CONFIG so no hardcoded shop names remain elsewhere.
  * ============================================================================
  */
 
 /* ============================================================================
- * 1. 店铺资料配置区（更换客户资料时修改此处）
+ * 1. Store Configuration (single source of truth for all branding & details)
  * ========================================================================== */
 const STORE_CONFIG = {
-  zh: {
-    pageTitle: "樱花药妆・浅草伴手礼店 | 日中双语客服演示",
-    storeName: "樱花药妆・浅草伴手礼店",
-    storeTagline: "面向赴日游客 · 药妆 / 特色伴手礼",
-    botName: "小樱双语客服",
-    botStatus: "在线接待中",
-    botSub: "免税 · 支付 · 交通 · 伴手礼推荐即时解答",
+  en: {
+    htmlLang: "en",
+    pageTitle: "Shaun Automation — AI Customer Service | TOKYO SELECT Demo",
+    brandEyebrow: "Shaun Automation · AI Customer Service",
+    storeName: "TOKYO SELECT — Asakusa",
+    storeTagline: "Curated Tokyo Lifestyle & Souvenir Boutique (Demo)",
+    botName: "Concierge AI",
+    botStatus: "Instant Reply",
+    botSub: "Hours · Tax-Free · Payments · Returns · Restroom · Access",
+    demoPhone: "03-XXXX-XXXX (Fictional Demo Number)",
     tags: [
-      { text: "店内即时免税", style: "accent" },
-      { text: "支付宝 / 微信", style: "jade" },
-      { text: "浅草雷门步行2分", style: "accent" }
+      { text: "Tax-Free Eligible", style: "accent" },
+      { text: "EN / JA / ZH", style: "emerald" },
+      { text: "Asakusa Demo Store", style: "accent" }
     ],
     infoCards: [
-      { label: "营业时间", value: "每日 10:00 – 21:00（全年无休，免税受理至 20:30）" },
-      { label: "店铺地址", value: "东京都台东区浅草 1-18-8（地铁浅草站步行 2 分钟）" },
-      { label: "免税门槛", value: "单日消费税前满 5,000 日元即可免税（需出示护照原件）" },
-      { label: "支持支付", value: "支付宝、微信支付、银联、Visa/Master/JCB、交通卡、日元现金" }
+      { label: "Business Hours", value: "Daily 10:00 – 21:00 (Fictional Demo Schedule)" },
+      { label: "Location", value: "Asakusa Area, Taito-ku, Tokyo (Fictional Demo Address)" },
+      { label: "Tax-Free Policy", value: "Refund-after-departure system (since Nov 2026); original passport required" },
+      { label: "Accepted Payments", value: "Visa / Mastercard / JCB / AMEX / UnionPay, Alipay, WeChat Pay, IC cards, JPY cash" }
     ],
-    demoTitle: "作品集离线演示版",
+    demoBadge: "DEMO",
+    demoTitle: "Offline-Ready Portfolio Demo",
     demoDesc:
-      "本页面为纯静态单机演示，所有问答资料集中维护在 app.js 数据区，可快速替换为任意日本店铺的真实资料，并支持后续升级接入真实 AI 大模型。"
+      "All store details, address, phone (03-XXXX-XXXX), and Wi-Fi credentials shown here are fictional demo data. Store info and FAQs live in app.js for rapid client customization and optional LLM integration."
   },
   ja: {
-    pageTitle: "さくら薬局・浅草お土産堂 | 日中バイリンガル接客デモ",
-    storeName: "さくら薬局・浅草お土産堂",
-    storeTagline: "訪日ゲスト向け・ドラッグストア＆お土産店",
-    botName: "さくら接客スタッフ",
-    botStatus: "オンライン対応中",
-    botSub: "免税・決済・アクセス・おすすめ商品をすぐにご案内",
+    htmlLang: "ja",
+    pageTitle: "Shaun Automation — AIカスタマーサービス | TOKYO SELECT デモ",
+    brandEyebrow: "Shaun Automation · AIカスタマーサービス",
+    storeName: "TOKYO SELECT（東京・浅草 デモ店舗）",
+    storeTagline: "東京ライフスタイル＆お土産セレクトショップ（架空デモ）",
+    botName: "AIコンシェルジュ",
+    botStatus: "即時応答",
+    botSub: "営業時間・免税・決済・返品・お手洗い・アクセスを即時案内",
+    demoPhone: "03-XXXX-XXXX（デモ用架空番号）",
     tags: [
-      { text: "免税カウンター完備", style: "accent" },
-      { text: "Alipay / WeChat対応", style: "jade" },
-      { text: "浅草雷門 徒歩2分", style: "accent" }
+      { text: "免税対応店", style: "accent" },
+      { text: "日 / 英 / 中 対応", style: "emerald" },
+      { text: "浅草エリア（デモ）", style: "accent" }
     ],
     infoCards: [
-      { label: "営業時間", value: "毎日 10:00 – 21:00（年中無休／免税受付 20:30 まで）" },
-      { label: "店舗所在地", value: "東京都台東区浅草 1-18-8（浅草駅より徒歩 2 分）" },
-      { label: "免税条件", value: "税抜 5,000 円以上で免税対応（パスポート原本が必要）" },
-      { label: "決済方法", value: "Alipay・WeChat Pay・銀聯・各種クレカ・交通系IC・現金" }
+      { label: "営業時間", value: "毎日 10:00 – 21:00（デモ用架空スケジュール）" },
+      { label: "所在地", value: "東京都台東区浅草エリア（デモ用架空住所）" },
+      { label: "免税制度", value: "2026年11月以降の出国後リファンド方式に対応（パスポート原本が必要）" },
+      { label: "お支払い", value: "各種クレカ・銀聯・Alipay・WeChat Pay・交通系IC・日本円現金" }
     ],
-    demoTitle: "ポートフォリオ用オフラインデモ",
+    demoBadge: "DEMO",
+    demoTitle: "オフライン動作ポートフォリオデモ",
     demoDesc:
-      "APIキー不要・完全オフラインで動作する静的デモです。app.js のデータエリアを書き換えるだけで実店舗向けにすぐ導入でき、将来的な生成AI連携にも対応可能です。"
+      "掲載の店舗名・住所・電話番号（03-XXXX-XXXX）・Wi-Fi情報はすべて架空のデモデータです。app.js の設定を書き換えるだけで実店舗向けに導入でき、生成AI連携への拡張も可能です。"
+  },
+  zh: {
+    htmlLang: "zh-CN",
+    pageTitle: "Shaun Automation — AI 智能客服 | TOKYO SELECT 演示",
+    brandEyebrow: "Shaun Automation · AI 智能客服",
+    storeName: "TOKYO SELECT（东京浅草 演示门店）",
+    storeTagline: "东京精选生活方式与伴手礼店（虚构演示）",
+    botName: "AI 导购助手",
+    botStatus: "即时响应",
+    botSub: "营业时间 · 免税 · 支付 · 退换货 · 洗手间 · 交通即时解答",
+    demoPhone: "03-XXXX-XXXX（演示用虚构号码）",
+    tags: [
+      { text: "支持免税办理", style: "accent" },
+      { text: "英 / 日 / 中 三语", style: "emerald" },
+      { text: "浅草商圈（演示）", style: "accent" }
+    ],
+    infoCards: [
+      { label: "营业时间", value: "每日 10:00 – 21:00（演示用虚构时间）" },
+      { label: "门店位置", value: "东京都台东区浅草商圈（演示用虚构地址）" },
+      { label: "免税制度", value: "适用 2026 年 11 月起出境后退税制（需出示本人护照原件）" },
+      { label: "支持支付", value: "支付宝、微信支付、银联、Visa/Master/JCB/AMEX、交通卡、日元现金" }
+    ],
+    demoBadge: "演示",
+    demoTitle: "零依赖离线作品集演示",
+    demoDesc:
+      "本页面展示的店名、地址、电话（03-XXXX-XXXX）与 Wi-Fi 信息均为虚构演示数据。所有资料集中在 app.js 中维护，可快速替换为真实商户内容，并支持升级接入 AI 大模型。"
   }
 };
 
 /* ============================================================================
- * 2. 客服问答数据区（8 个核心预设问题，可直接增删改）
- *    每条结构说明：
- *    - id: 唯一标识
- *    - keywords: 触发关键词数组（不区分大小写，中/日/英都可写在一起）
- *    - zh / ja: 对应语言的按钮短标题(label)、完整问句(question)、回答详情(answer)
+ * 2. Multilingual FAQ Knowledge Base (9 core retail topics)
+ *    Keyword weights:
+ *      - strongKeywords: high-intent topic terms (+30 + length bonus)
+ *      - normalKeywords: secondary topic terms (+10)
+ *      - weakKeywords:   generic words like "time" / "where" (+1 only)
  * ========================================================================== */
 const FAQ_DATA = [
   {
     id: "hours",
-    keywords: [
-      "营业时间", "营业", "时间", "几点", "开门", "关门", "打烊", "休息", "公休",
-      "周末", "节假日", "早上", "晚上",
-      "営業時間", "営業", "時間", "何時", "いつ", "休み", "定休", "開店", "閉店",
-      "open", "close", "hours", "time"
+    strongKeywords: [
+      "business hours", "opening hours", "open hours", "closing time", "what time do you open",
+      "what time do you close", "open", "close", "closing", "opening", "holiday", "holidays",
+      "营业时间", "营业", "开门", "关门", "打烊", "公休", "休息日", "节假日", "几点关", "几点开",
+      "営業時間", "営業", "開店", "閉店", "定休", "休み", "何時まで営業", "何時から"
     ],
-    zh: {
-      label: "营业时间",
-      question: "请问店铺的营业时间是几点到几点？",
+    normalKeywords: ["weekend", "morning", "evening", "周末", "早上", "晚上", "土日", "祝日"],
+    weakKeywords: ["hours", "time", "when", "时间", "几点", "時間", "何時", "いつ"],
+    en: {
+      label: "Business Hours",
+      question: "What are your business hours?",
       answer: {
-        title: "营业时间说明",
-        body: "本店每日营业时间为 10:00 – 21:00（全年无休），周末及日本法定节假日正常营业。",
+        title: "Business Hours",
+        body: "We are open daily from 10:00 to 21:00, including weekends and Japanese national holidays (fictional demo schedule).",
         bullets: [
-          "免税专柜最后受理时间：20:30（请预留结账与打包时间）",
-          "元旦特别营业（1月1日）：11:00 – 19:00",
-          "避峰建议：10:30 – 14:00 客流较平稳，18:00 后免税柜台容易排队"
+          "Tax-free counter registration closes at 20:30 to allow checkout processing.",
+          "New Year's Day (Jan 1) special hours: 11:00 – 19:00.",
+          "Quietest browsing times: 10:30 – 14:00 on weekdays."
         ],
-        tip: "如需在闭店前购买大量伴手礼，建议最晚 20:00 前到店选购。"
+        tip: "If you plan to complete tax-free paperwork or gift wrapping, we recommend arriving by 20:00."
       }
     },
     ja: {
@@ -94,107 +131,163 @@ const FAQ_DATA = [
       question: "営業時間を教えてください。",
       answer: {
         title: "営業時間のご案内",
-        body: "毎日 10:00 ～ 21:00（年中無休）で営業しております。土日祝日も休まず営業しています。",
+        body: "毎日 10:00 ～ 21:00 で営業しております。土日祝日も休まず営業しています（デモ用の架空スケジュールです）。",
         bullets: [
-          "免税カウンター最終受付：20:30（手続き・梱包のお時間を含みます）",
+          "免税手続きの最終受付は 20:30 です（お会計手続きのお時間を含みます）。",
           "元日（1月1日）のみ短縮営業：11:00 ～ 19:00",
-          "混雑の目安：10:30 ～ 14:00 は比較的ゆったりご覧いただけます"
+          "比較的ゆったりご覧いただける時間帯：平日 10:30 ～ 14:00"
         ],
-        tip: "閉店間際は免税レジが混み合いますので、20:00 頃までのご来店がおすすめです。"
+        tip: "免税手続きやギフト包装をご希望の場合は、20:00 頃までのご来店がおすすめです。"
+      }
+    },
+    zh: {
+      label: "营业时间",
+      question: "请问店铺的营业时间是几点到几点？",
+      answer: {
+        title: "营业时间说明",
+        body: "本店每日营业时间为 10:00 – 21:00，周末及日本法定节假日正常营业（演示用虚构时间）。",
+        bullets: [
+          "免税手续柜台最晚受理时间为 20:30（请预留结账登记时间）。",
+          "元旦特别营业（1月1日）：11:00 – 19:00。",
+          "错峰建议：工作日 10:30 – 14:00 客流相对平稳。"
+        ],
+        tip: "如需办理免税登记或礼品包装，建议最晚 20:00 前到店选购。"
       }
     }
   },
   {
     id: "taxfree",
-    keywords: [
-      "免税", "退税", "护照", "消费税", "税", "满多少", "5000", "密封袋", "消耗品", "免税柜台",
-      "免税手続き", "パスポート", "タックスフリー", "消費税", "免税条件",
-      "tax", "taxfree", "tax-free", "duty", "passport"
+    strongKeywords: [
+      "tax-free", "tax free", "taxfree", "duty-free", "duty free", "tax refund", "vat",
+      "customs", "passport", "consumption tax",
+      "免税", "退税", "消费税", "护照", "海关", "免税办理", "免税柜台",
+      "免税手続き", "免税対応", "タックスフリー", "消費税", "パスポート", "税関", "リファンド"
     ],
-    zh: {
-      label: "免税办理",
-      question: "消费满多少可以免税？需要带什么？",
+    normalKeywords: ["airport", "departure", "机场", "出境", "空港", "出国"],
+    weakKeywords: ["tax", "税"],
+    en: {
+      label: "Tax-Free",
+      question: "How does tax-free shopping work?",
       answer: {
-        title: "免税政策与办理流程",
-        body: "同一天在店内消费税前满 5,000 日元即可办理免税（免除 10% 或食品类 8% 消费税），结账时直接在 2 楼免税专柜抵扣，无需再去机场退税。",
+        title: "Tax-Free Shopping (Refund-After-Departure System)",
+        body: "Under Japan's tax-free system (effective November 1, 2026), eligible short-term visitors pay the tax-included price in store and receive the tax refund after customs confirmation at departure.",
         bullets: [
-          "必备证件：购买者本人【护照原件】（需有短期滞在入境章，不可使用照片或复印件）",
-          "适用对象：入境日本未满 6 个月的短期滞留游客",
-          "消耗品包装：药妆、保健品、零食会装入专用免税密封袋，离开日本前请勿拆封"
+          "In store: Pay the tax-included price at checkout and present your original passport (photos or copies cannot be accepted).",
+          "At departure: Complete customs confirmation within 90 days of purchase before checking your luggage.",
+          "Refund: Consumption tax is refunded after customs confirms your items at departure.",
+          "Consumables: Food, cosmetics, and medicine used or consumed inside Japan are not eligible for a refund."
         ],
-        tip: "可与同行家人/朋友合并凑单，但免税记录会登记在出示护照的本人名下。"
+        tip: "Eligibility rules and refund methods may depend on your purchase—please ask our staff for details."
       }
     },
     ja: {
       label: "免税手続き",
-      question: "免税の条件と必要なものを教えてください。",
+      question: "免税手続きの流れを教えてください。",
       answer: {
-        title: "免税手続きのご案内",
-        body: "同日のお買い上げ金額が税抜 5,000 円以上で、2階免税カウンターにてその場で免税処理（消費税 10%／食品 8% 免除）が可能です。",
+        title: "免税手続きのご案内（出国後リファンド方式）",
+        body: "2026年11月1日以降の日本の免税制度に基づき、店頭では税込価格でお支払いいただき、出国時の税関確認後に消費税が還付されます。",
         bullets: [
-          "必要書類：ご本人様の【パスポート原本】（上陸許可証印が必要／写真・コピー不可）",
-          "対象：日本入国から 6 か月未満の短期滞在のお客様",
-          "消耗品（医薬品・化粧品・食品）：専用の免税袋に封入します。日本出国まで開封しないでください"
+          "店頭にて：ご本人様のパスポート原本をご提示のうえ、税込価格でお会計ください（写真・コピーは不可）。",
+          "ご出国時：購入日から90日以内に、手荷物を預ける前に税関で持ち出し確認を受けてください。",
+          "還付について：税関での確認完了後、消費税相当額が返金されます。",
+          "消耗品について：食品・化粧品・医薬品など、日本国内で使用・消費されたものは免税対象外となります。"
         ],
-        tip: "お会計時にパスポートをご提示いただくだけで、免税価格にて精算いただけます。"
+        tip: "対象条件や還付方法の詳細は、店頭スタッフまでお気軽にお尋ねください。"
+      }
+    },
+    zh: {
+      label: "免税办理",
+      question: "免税怎么办理？需要带什么？",
+      answer: {
+        title: "免税办理流程（出境后退税制）",
+        body: "根据日本自 2026 年 11 月 1 日起实施的免税制度，合资格短期访日游客需先在店内按含税价结账，离境时经海关确认后再退还消费税。",
+        bullets: [
+          "店内结账：请出示购买者本人护照原件（不接受照片或复印件），先按含税价支付并完成免税登记。",
+          "离境确认：请于购买日起 90 天内出境，并在托运行李前前往海关完成商品携带出境确认。",
+          "退税方式：经海关确认无误后，系统将按相应方式退还消费税。",
+          "消耗品提示：食品、化妆品、药品等若在日本境内拆封使用或消耗，则不可享受退税。"
+        ],
+        tip: "具体适用条件与退税领取方式可能因商品类别而异，详情请咨询店内工作人员。"
       }
     }
   },
   {
     id: "payment",
-    keywords: [
+    strongKeywords: [
+      "payment", "payments", "pay", "alipay", "wechat", "wechat pay", "unionpay",
+      "credit card", "debit card", "visa", "mastercard", "jcb", "amex", "paypay",
+      "apple pay", "suica", "pasmo", "icoca", "cash", "ic card",
       "支付", "付款", "结账", "支付宝", "微信", "银联", "刷卡", "信用卡", "现金", "西瓜卡", "扫码",
-      "支払い", "お支払い", "決済", "カード", "クレカ", "現金", "電子マネー", "ペイ", "交通系",
-      "alipay", "wechat", "unionpay", "visa", "master", "jcb", "paypay", "suica", "pasmo", "card", "cash", "pay"
+      "支払い", "お支払い", "決済", "カード", "クレカ", "クレジットカード", "現金", "電子マネー", "交通系", "ペイ"
     ],
-    zh: {
-      label: "支付方式",
-      question: "支持支付宝、微信或银联卡付款吗？",
+    normalKeywords: ["card", "qr", "yen", "jpy", "日元", "人民币", "円"],
+    weakKeywords: [],
+    en: {
+      label: "Payment Methods",
+      question: "Which payment methods do you accept?",
       answer: {
-        title: "支持的支付方式",
-        body: "本店支持中国游客常用的移动支付与主流银行卡，扫码即可快速结账：",
+        title: "Accepted Payment Methods",
+        body: "We support major international credit cards, mobile wallets, Japanese transit IC cards, and Japanese yen cash:",
         bullets: [
-          "移动支付：支付宝（Alipay）、微信支付（WeChat Pay）、PayPay、Apple Pay",
-          "银行卡：银联卡（UnionPay）、Visa、Mastercard、JCB、American Express",
-          "其他方式：日本交通卡（Suica / PASMO / ICOCA）及日元现金"
+          "Credit & Debit Cards: Visa, Mastercard, JCB, American Express, UnionPay.",
+          "Mobile & QR Pay: Apple Pay, PayPay, Alipay, WeChat Pay.",
+          "Transit IC & Cash: Suica, PASMO, ICOCA, and JPY cash."
         ],
-        tip: "使用支付宝或微信支付时按实时汇率以人民币结算，部分时段还可直接在 App 内领取赴日满减券。"
+        tip: "Contactless tap-to-pay is available at all checkout counters."
       }
     },
     ja: {
       label: "お支払い方法",
-      question: "Alipay・WeChat Payやクレジットカードは使えますか？",
+      question: "利用できるお支払い方法を教えてください。",
       answer: {
         title: "ご利用可能なお支払い方法",
-        body: "各種キャッシュレス決済・クレジットカードに幅広く対応しております。",
+        body: "各種クレジットカード、QR・スマホ決済、交通系ICカード、日本円現金に対応しております。",
         bullets: [
-          "QR・スマホ決済：Alipay、WeChat Pay、PayPay、Apple Pay",
-          "クレジットカード：銀聯（UnionPay）、Visa、Mastercard、JCB、AMEX",
+          "クレジットカード：Visa、Mastercard、JCB、AMEX、銀聯（UnionPay）",
+          "スマホ・QR決済：Apple Pay、PayPay、Alipay、WeChat Pay",
           "その他：交通系ICカード（Suica・PASMO・ICOCA）、日本円現金"
         ],
-        tip: "Alipay・WeChat Pay はアプリ上のリアルタイムレートで人民元決済ができ、免税会計にも対応しています。"
+        tip: "全レジでタッチ決済（コンタクトレス決済）に対応しております。"
+      }
+    },
+    zh: {
+      label: "支付方式",
+      question: "支持支付宝、微信或银行卡付款吗？",
+      answer: {
+        title: "支持的支付方式",
+        body: "本店支持主流国际银行卡、移动扫码支付、日本交通卡及日元现金：",
+        bullets: [
+          "移动支付：支付宝（Alipay）、微信支付（WeChat Pay）、PayPay、Apple Pay。",
+          "银行卡：银联（UnionPay）、Visa、Mastercard、JCB、American Express。",
+          "其他方式：日本交通卡（Suica / PASMO / ICOCA）及日元现金。"
+        ],
+        tip: "全店收银台均支持非接触式感应刷卡与手机快捷支付。"
       }
     }
   },
   {
     id: "returns",
-    keywords: [
-      "退货", "换货", "退换", "退款", "买错", "小票", "坏了", "破损", "退掉",
-      "返品", "交換", "返金", "レシート", "不良品", "キャンセル", "間違え",
-      "return", "refund", "exchange", "cancel"
+    strongKeywords: [
+      "return", "returns", "refund", "exchange", "broken", "damaged", "defective",
+      "faulty", "wrong item", "cancel",
+      "退货", "换货", "退换", "退款", "可以退", "能退", "退掉", "退", "坏了", "破损",
+      "有问题", "质量问题", "买错", "瑕疵",
+      "返品", "交換", "返金", "壊れ", "不良品", "破損", "キャンセル", "間違え", "問題がある"
     ],
-    zh: {
-      label: "退换货政策",
-      question: "买错了商品可以退货或换货吗？",
+    normalKeywords: ["receipt", "unopened", "小票", "凭证", "レシート", "未開封"],
+    weakKeywords: ["item", "product", "商品"],
+    en: {
+      label: "Returns",
+      question: "Can I return or exchange an item?",
       answer: {
-        title: "退换货说明",
-        body: "商品未拆封且外观完好时，可在购买日起 7 天内凭购物小票原件到店办理退换。",
+        title: "Returns & Exchanges",
+        body: "Unopened items in original condition may be returned or exchanged in store within 7 days of purchase with the original receipt.",
         bullets: [
-          "普通商品：携带商品本体、购物小票原件及原支付方式（如信用卡）到收银台办理",
-          "免税商品：退货时须带齐【护照原件 + 小票 + 未拆封的免税密封袋及袋内全部商品】，重新核算免税金额",
-          "不可退换：药品、食品、化妆品一经拆封或使用，除商品本身质量问题外恕不退换"
+          "Standard purchases: Bring the unopened item, original receipt, and the original payment card/method used.",
+          "Tax-free purchases: Please also bring your original passport and receipt so our staff can update or cancel your tax-free purchase record.",
+          "Non-returnable items: Opened food, personal-care items, or final-sale goods cannot be returned unless defective."
         ],
-        tip: "如发现商品漏液、破损或错拿，请第一时间向店内工作人员说明，我们会优先为您更换。"
+        tip: "If an item is damaged or defective, please let our staff know right away and we will prioritize a replacement or refund."
       }
     },
     ja: {
@@ -202,70 +295,104 @@ const FAQ_DATA = [
       question: "商品の返品や交換はできますか？",
       answer: {
         title: "返品・交換について",
-        body: "未開封・未使用の商品に限り、ご購入日から 7 日以内であればレシート原本をお持ちの上、店頭にて承ります。",
+        body: "未開封・未使用の商品に限り、ご購入日から7日以内であればレシート原本をお持ちの上、店頭にて承ります。",
         bullets: [
-          "通常購入：商品本体・レシート原本・お支払い時の決済手段（カード等）をご持参ください",
-          "免税購入：【パスポート原本・レシート・未開封の免税袋と全商品】が必要です（免税記録の再処理を行います）",
-          "対象外：医薬品・食品・化粧品は衛生上、開封後の返品・交換はお受けできません（不良品を除く）"
+          "通常購入：商品本体、レシート原本、お支払い時のカード等をご持参ください。",
+          "免税購入：免税購入記録の修正・取消が必要なため、パスポート原本とレシートを必ずお持ちください。",
+          "対象外：食品やパーソナルケア用品などの開封済み商品・セール品は、不良品を除き返品不可となります。"
         ],
-        tip: "万が一、商品に破損や不備があった場合は速やかにスタッフまでお申し付けください。"
+        tip: "万が一、商品に破損や不具合があった場合は、速やかにスタッフまでお申し付けください。"
+      }
+    },
+    zh: {
+      label: "退换货政策",
+      question: "商品可以退货或换货吗？",
+      answer: {
+        title: "退换货政策说明",
+        body: "商品未拆封且外观完好时，可在购买日起 7 天内凭购物小票原件到店办理退换。",
+        bullets: [
+          "普通商品：请携带未拆封商品、购物小票原件及原支付方式（如原银行卡）至收银台办理。",
+          "免税商品：办理退货时请一并出示护照原件与小票，以便店员同步更正或取消免税购买记录。",
+          "不可退换：食品、个护类商品一经拆封或使用，除商品本身质量问题外恕不退换。"
+        ],
+        tip: "如商品存在破损、缺件或质量问题，请第一时间联系店员，我们将优先为您更换或退款。"
       }
     }
   },
   {
     id: "wifi",
-    keywords: [
-      "wifi", "wi-fi", "无线", "网络", "上网", "密码", "连网", "信号", "热点",
-      "ワイファイ", "ネット", "パスワード", "ssid", "接続", "無料wifi", "internet"
+    strongKeywords: [
+      "wifi", "wi-fi", "ssid", "internet", "hotspot", "free wifi",
+      "无线网", "无线", "上网", "连网", "热点", "网络",
+      "ワイファイ", "ネット", "無料wifi", "無料ワイファイ", "接続"
     ],
-    zh: {
-      label: "免费 Wi-Fi",
-      question: "店里有免费 Wi-Fi 吗？密码是什么？",
+    normalKeywords: ["password", "密码", "パスワード", "signal", "信号"],
+    weakKeywords: [],
+    en: {
+      label: "Free Wi-Fi",
+      question: "Do you have free Wi-Fi in the store?",
       answer: {
-        title: "店内免费 Wi-Fi 信息",
-        body: "全店覆盖免费高速 Wi-Fi，无需手机号验证，连接即可使用：",
+        title: "In-Store Free Wi-Fi (Demo)",
+        body: "Complimentary high-speed Wi-Fi is available throughout the store with no registration required:",
         bullets: [
-          "网络名称（SSID）：Sakura_Asakusa_FreeWiFi",
-          "连接密码：sakura2026",
-          "扫码直连：1 楼入口及收银台立牌均提供 Wi-Fi 二维码，手机一扫即可连上"
+          "Network (SSID): TOKYO_SELECT_FreeWiFi (fictional demo SSID)",
+          "Password: tokyoselect (fictional demo password)",
+          "QR Connect: Scan the Wi-Fi card near the entrance or checkout counter."
         ],
-        tip: "方便您在店内随时查询商品成分、使用翻译软件或联系同行亲友。"
+        tip: "Handy for checking maps, translating product labels, or messaging travel companions."
       }
     },
     ja: {
       label: "無料Wi-Fi",
       question: "店内で無料Wi-Fiは使えますか？",
       answer: {
-        title: "店内無料Wi-Fiのご案内",
+        title: "店内無料Wi-Fiのご案内（デモ）",
         body: "全フロアで登録不要の無料高速Wi-Fiをご利用いただけます。",
         bullets: [
-          "ネットワーク名（SSID）：Sakura_Asakusa_FreeWiFi",
-          "パスワード：sakura2026",
-          "QR接続：1階入口およびレジ横のポップからQRコードを読み取るだけで接続可能です"
+          "ネットワーク名（SSID）：TOKYO_SELECT_FreeWiFi（デモ用架空SSID）",
+          "パスワード：tokyoselect（デモ用架空パスワード）",
+          "QR接続：入口およびレジ横の案内カードからQRコードを読み取るだけで接続できます。"
         ],
-        tip: "商品検索や翻訳アプリのご利用、お連れ様とのご連絡にぜひご活用ください。"
+        tip: "地図の確認や翻訳アプリのご利用にぜひご活用ください。"
+      }
+    },
+    zh: {
+      label: "免费 Wi-Fi",
+      question: "店里有免费 Wi-Fi 吗？密码是什么？",
+      answer: {
+        title: "店内免费 Wi-Fi 信息（演示）",
+        body: "全店覆盖免费高速 Wi-Fi，无需手机号验证即可连接使用：",
+        bullets: [
+          "网络名称（SSID）：TOKYO_SELECT_FreeWiFi（演示用虚构名称）",
+          "连接密码：tokyoselect（演示用虚构密码）",
+          "扫码直连：入口处与收银台均提供 Wi-Fi 二维码，手机一扫即可连接。"
+        ],
+        tip: "方便您在店内查询地图、翻译商品信息或联系同行亲友。"
       }
     }
   },
   {
     id: "luggage",
-    keywords: [
-      "行李", "寄存", "箱子", "行李箱", "存包", "寄放", "拉杆箱", "大包",
-      "手荷物", "預かり", "預け", "スーツケース", "キャリー", "ロッカー", "荷物",
-      "luggage", "baggage", "suitcase", "storage", "locker"
+    strongKeywords: [
+      "luggage", "baggage", "suitcase", "suitcases", "storage", "locker", "lockers",
+      "bag drop", "carry-on", "store my bag", "leave my bag",
+      "行李", "行李箱", "寄存", "存包", "寄放", "箱子", "拉杆箱", "大包", "放行李",
+      "手荷物", "預かり", "預け", "スーツケース", "キャリー", "ロッカー", "荷物"
     ],
-    zh: {
-      label: "行李寄存",
-      question: "可以免费寄存行李箱吗？",
+    normalKeywords: ["bag", "bags", "cloak", "取件", "引き取り"],
+    weakKeywords: ["time", "when", "时间", "几点", "時間", "何時"],
+    en: {
+      label: "Luggage Storage",
+      question: "Can I leave my suitcase while shopping?",
       answer: {
-        title: "免费临时行李寄存服务",
-        body: "顾客在店内购物期间，可在 1 楼服务台享受【免费临时行李寄存】，让您解放双手轻松逛店。",
+        title: "Complimentary Temporary Luggage Storage",
+        body: "Customers shopping in store may leave suitcases and large bags at the 1F Service Desk free of charge.",
         bullets: [
-          "可寄存尺寸：支持 28 寸及以下行李箱与随身购物袋",
-          "取件方式：寄存时会发放号码牌，凭牌到服务台领取",
-          "时间限制：仅限当日使用，最晚取件时间为 20:45（暂不提供隔夜寄存）"
+          "Accepted sizes: Carry-on bags and suitcases up to 28 inches.",
+          "Claim tag: You will receive a numbered claim tag for pickup.",
+          "Pickup deadline: Same-day service only; final pickup is at 20:45 (no overnight storage)."
         ],
-        tip: "护照、现金、手机等贵重物品请务必随身携带，免税结账时也需要出示护照原件。"
+        tip: "Please keep your passport, wallet, and phone with you—your original passport is also required for tax-free checkout."
       }
     },
     ja: {
@@ -273,158 +400,370 @@ const FAQ_DATA = [
       question: "スーツケースなどの手荷物は預けられますか？",
       answer: {
         title: "無料・一時手荷物預かりサービス",
-        body: "店内でのお買い物中、1階サービスカウンターにて【無料】でお荷物をお預かりいたします。",
+        body: "店内でのお買い物中、1階サービスカウンターにて無料でお荷物をお預かりいたします。",
         bullets: [
-          "対応サイズ：大型スーツケース（28インチ程度まで）やショッピングバッグに対応",
-          "お引き取り：お渡しする番号札と引き換えにご返却いたします",
-          "ご利用時間：当日限り・最終お引き取り 20:45 まで（日をまたぐお預かりは不可）"
+          "対応サイズ：大型スーツケース（28インチ程度まで）やショッピングバッグに対応。",
+          "お引き取り：お渡しする番号札と引き換えにご返却いたします。",
+          "ご利用時間：当日限り・最終お引き取り 20:45 まで（日をまたぐお預かりは不可）。"
         ],
-        tip: "パスポート・現金・貴金属などの貴重品は必ずお手元にお持ちください。"
+        tip: "パスポート・現金・スマートフォン等の貴重品は必ずお手元にお持ちください。"
+      }
+    },
+    zh: {
+      label: "行李寄存",
+      question: "可以免费寄存行李箱吗？最晚几点取？",
+      answer: {
+        title: "免费临时行李寄存服务",
+        body: "顾客在店内购物期间，可在 1 楼服务台享受免费临时行李寄存服务。",
+        bullets: [
+          "可寄存尺寸：支持 28 寸及以下行李箱与随身购物袋。",
+          "取件方式：寄存时发放号码牌，凭牌到服务台领取。",
+          "取件时间：仅限当日使用，最晚取件时间为 20:45（暂不提供隔夜寄存）。"
+        ],
+        tip: "护照、钱包和手机等贵重物品请务必随身携带，办理免税登记时也需出示护照原件。"
       }
     }
   },
   {
     id: "recommend",
-    keywords: [
-      "推荐", "必买", "热销", "人气", "好物", "买什么", "伴手礼", "特产", "药妆", "礼物", "手信", "面膜", "眼罩",
-      "おすすめ", "人気", "お土産", "ランキング", "売れ筋", "ギフト", "コスメ", "定番", "商品",
-      "recommend", "popular", "best", "souvenir", "gift", "top"
+    strongKeywords: [
+      "recommend", "recommendations", "popular", "best seller", "bestseller", "bestsellers",
+      "souvenir", "souvenirs", "gift", "gifts", "must buy", "top picks",
+      "推荐", "必买", "热销", "人气", "好物", "伴手礼", "特产", "礼物", "手信", "买什么",
+      "おすすめ", "人気", "お土産", "ランキング", "売れ筋", "ギフト", "定番"
     ],
-    zh: {
-      label: "人气推荐",
-      question: "店里有哪些受中国游客欢迎的必买商品？",
+    normalKeywords: ["tea", "matcha", "craft", "stationery", "抹茶", "文具", "和菓子"],
+    weakKeywords: ["product", "products", "item", "items", "buy", "商品"],
+    en: {
+      label: "Popular Picks",
+      question: "What are your most popular gifts and souvenirs?",
       answer: {
-        title: "中国游客人气热销推荐",
-        body: "店内专门设有中文热销榜单专柜，以下三类是最受欢迎的必买好物：",
+        title: "Popular Tokyo Gifts & Souvenirs",
+        body: "Our curated best-seller table highlights three visitor-favorite categories (fictional demo catalog):",
         bullets: [
-          "药妆护肤 TOP：高保湿大米/玻尿酸面膜、清爽高倍防晒乳、氨基酸温和洁面乳",
-          "旅行常备好物：温热蒸汽眼罩（柚子/薰衣草味）、舒缓足贴、清爽薄荷润喉糖",
-          "浅草限定伴手礼：宇治抹茶夹心饼干礼盒、樱花和果子礼盒、超轻晴雨折叠伞"
+          "Tokyo Treats: Uji matcha langue-de-chat gift tins, roasted hojicha tea sets, and seasonal wagashi boxes.",
+          "Japanese Craft & Living: Mino-ware ceramic mugs, lightweight UV-blocking folding umbrellas, and tenugui cotton towels.",
+          "Design Stationery: Fountain-pen-friendly notebooks, washi masking tape sets, and brass travel clips."
         ],
-        tip: "如需送长辈、同事或小朋友，可告诉店员您的预算，我们提供免费日式礼品袋包装。"
+        tip: "Complimentary gift bags are available—tell our staff your budget and we can suggest a curated bundle."
       }
     },
     ja: {
       label: "おすすめ商品",
-      question: "人気の商品やおすすめのお土産はありますか？",
+      question: "人気の定番商品やおすすめのお土産はありますか？",
       answer: {
-        title: "訪日ゲストに人気の定番おすすめ商品",
-        body: "店内には中国語POP付きの人気ランキングコーナーをご用意しています。特に好評な3カテゴリーはこちらです：",
+        title: "人気の定番おすすめ商品（デモ）",
+        body: "店内の人気ランキングコーナーから、特に好評の3カテゴリーをご紹介します：",
         bullets: [
-          "スキンケア・コスメ：高保湿フェイスマスク、軽い付け心地のUVミルク、アミノ酸洗顔料",
-          "旅の疲れケア：蒸気で温めるアイマスク（ゆず・ラベンダー）、足リフレッシュシート、のど飴",
-          "浅草限定お土産：宇治抹茶ラングドシャ、桜モチーフ和菓子ギフト、超軽量晴雨兼用折り畳み傘"
+          "東京スイーツ・お茶：宇治抹茶ラングドシャ缶、焙煎ほうじ茶ギフト、季節の和菓子詰合せ",
+          "日本のクラフト・雑貨：美濃焼マグカップ、超軽量晴雨兼用折り畳み傘、染め手ぬぐい",
+          "デザイン文具：万年筆対応ノート、和紙マスキングテープセット、真鍮クリップ"
         ],
-        tip: "ご予算や贈る相手に合わせてスタッフが詰め合わせをご提案します。ギフト袋も無料です。"
+        tip: "ご予算や贈る相手に合わせて詰め合わせをご提案します。ギフト袋も無料でご用意しています。"
+      }
+    },
+    zh: {
+      label: "人气推荐",
+      question: "店里有哪些受欢迎的人气伴手礼推荐？",
+      answer: {
+        title: "人气热销伴手礼推荐（演示）",
+        body: "店内精选热销榜单最受游客欢迎的三大品类如下：",
+        bullets: [
+          "东京茶点礼盒：宇治抹茶夹心饼干礼盒、炭焙焙茶套装、季节限定和果子。",
+          "日系工艺与生活：美浓烧陶瓷马克杯、超轻晴雨两用折叠伞、传统工艺手帕。",
+          "设计文具好物：顺滑钢笔专用笔记本、和纸胶带套装、黄铜旅行书签夹。"
+        ],
+        tip: "告知店员您的送礼对象与预算即可协助搭配，本店提供免费日式礼品袋包装。"
       }
     }
   },
   {
     id: "access",
-    keywords: [
-      "地址", "交通", "怎么去", "怎么走", "在哪", "哪里", "位置", "路线", "地铁", "车站", "附近", "雷门", "浅草", "地图",
-      "アクセス", "場所", "住所", "行き方", "最寄り", "駅", "地図", "道順", "どこ",
-      "map", "address", "access", "station", "location", "where", "direction"
+    strongKeywords: [
+      "address", "location", "directions", "how to get", "subway", "station", "train",
+      "map", "access", "nearest station", "get there",
+      "地址", "交通", "怎么去", "怎么走", "路线", "地铁", "车站", "地图", "位置", "附近",
+      "アクセス", "住所", "行き方", "最寄り", "駅", "地図", "道順"
     ],
-    zh: {
-      label: "地址交通",
-      question: "店铺具体地址在哪里？坐地铁怎么去？",
+    normalKeywords: ["asakusa", "walk", "exit", "浅草", "出口", "步行", "徒歩"],
+    weakKeywords: ["where", "在哪", "哪里", "どこ", "場所"],
+    en: {
+      label: "Location & Access",
+      question: "Where are you located and how do I get there?",
       answer: {
-        title: "店铺地址与交通指南",
-        body: "本店位于浅草雷门商圈核心位置，步行至雷门仅约 2 分钟，非常好找：",
+        title: "Store Location & Access (Demo)",
+        body: "We are located in the central Asakusa shopping district, a short walk from Asakusa Station (fictional demo address):",
         bullets: [
-          "详细地址：东京都台东区浅草 1-18-8（浅草雷门通・门口有醒目红色樱花招牌）",
-          "东京地铁银座线：「浅草站」1 号出口出站后步行约 2 分钟",
-          "都营浅草线：「浅草站」A4 出口出站后步行约 3 分钟",
-          "地标指引：背对浅草寺雷门正门向右（西侧）直行约 120 米，右手边 1–2 楼即是"
+          "Demo Address: Asakusa Area, Taito-ku, Tokyo (fictional demo store).",
+          "Tokyo Metro Ginza Line: About 2 minutes on foot from Asakusa Station.",
+          "Toei Asakusa Line: About 3 minutes on foot from Asakusa Station."
         ],
-        tip: "在 Google 地图或苹果地图搜索「浅草 1-18-8」即可直接导航至店门口。"
+        tip: "In a live client deployment, this section embeds exact street directions and a direct Google Maps link."
       }
     },
     ja: {
       label: "アクセス・場所",
       question: "お店の場所と最寄り駅からの行き方を教えてください。",
       answer: {
-        title: "店舗アクセス・道案内",
-        body: "浅草・雷門から徒歩約 2 分の分かりやすい立地にございます。",
+        title: "店舗アクセス・道案内（デモ）",
+        body: "浅草エリアの中心に位置し、浅草駅から徒歩すぐの分かりやすい立地です（デモ用の架空住所です）：",
         bullets: [
-          "住所：東京都台東区浅草 1-18-8（雷門通り沿い・赤い桜の看板が目印）",
-          "東京メトロ銀座線：「浅草駅」1番出口より徒歩約 2 分",
-          "都営浅草線：「浅草駅」A4出口より徒歩約 3 分",
-          "目印：雷門を背にして右手（西方向）へ約 120m 直進、右側の 1～2 階です"
+          "住所：東京都台東区浅草エリア（デモ用架空住所）",
+          "東京メトロ銀座線：「浅草駅」より徒歩約2分",
+          "都営浅草線：「浅草駅」より徒歩約3分"
         ],
-        tip: "Google マップ等で「台東区浅草 1-18-8」と検索いただくとスムーズにお越しいただけます。"
+        tip: "実店舗導入時は、番地・目印・Googleマップへの直リンクに差し替えてご案内できます。"
+      }
+    },
+    zh: {
+      label: "地址与交通",
+      question: "店铺地址在哪里？坐地铁怎么去？",
+      answer: {
+        title: "门店地址与交通指南（演示）",
+        body: "本店位于东京浅草核心商圈，距离地铁浅草站步行仅数分钟（演示用虚构地址）：",
+        bullets: [
+          "演示地址：东京都台东区浅草商圈（虚构演示地址）。",
+          "东京地铁银座线：自「浅草站」步行约 2 分钟。",
+          "都营浅草线：自「浅草站」步行约 3 分钟。"
+        ],
+        tip: "正式交付给真实商户时，可替换为精确门牌号、地标指引与 Google 地图直达链接。"
+      }
+    }
+  },
+  {
+    id: "restroom",
+    strongKeywords: [
+      "restroom", "restrooms", "toilet", "toilets", "bathroom", "bathrooms",
+      "washroom", "washrooms", "wc", "lavatory",
+      "洗手间", "厕所", "卫生间", "如厕", "上厕所", "化妆间",
+      "トイレ", "お手洗い", "化粧室"
+    ],
+    normalKeywords: ["baby", "diaper", "wheelchair", "母婴", "无障碍", "おむつ", "多目的"],
+    weakKeywords: ["where", "在哪", "哪里", "どこ", "場所"],
+    en: {
+      label: "Restroom",
+      question: "Where is the restroom?",
+      answer: {
+        title: "Restroom & Accessibility Facilities",
+        body: "Customer restrooms are located on the 2nd floor near the elevator.",
+        bullets: [
+          "Location: 2F, straight past the stairs on the right-hand side (free for shoppers).",
+          "Accessibility: Includes a wheelchair-accessible multipurpose restroom with a baby-changing table.",
+          "Signage: Follow the multilingual pictograms from either the 1F or 2F floor."
+        ],
+        tip: "If you need elevator assistance, please feel free to ask any staff member on 1F."
+      }
+    },
+    ja: {
+      label: "お手洗い",
+      question: "お手洗いはどこにありますか？",
+      answer: {
+        title: "お手洗い・多目的トイレのご案内",
+        body: "お客様用のお手洗いは2階エレベーター横にございます。",
+        bullets: [
+          "場所：2階フロア奥、階段・エレベーター横（ご来店のお客様は無料でご利用いただけます）。",
+          "設備：車椅子対応の多目的トイレおよびおむつ替えシートを完備しています。",
+          "案内表示：各フロアに多言語ピクトグラムの案内表示がございます。"
+        ],
+        tip: "エレベーターのご案内が必要な際は、1階スタッフまでお気軽にお声がけください。"
+      }
+    },
+    zh: {
+      label: "洗手间",
+      question: "请问洗手间在哪里？",
+      answer: {
+        title: "洗手间与无障碍设施位置",
+        body: "顾客洗手间位于 2 楼电梯旁，到店顾客均可免费使用。",
+        bullets: [
+          "具体位置：2 楼深处楼梯与电梯右侧。",
+          "无障碍设施：设有多功能无障碍洗手间及婴儿护理台。",
+          "导视指引：1 楼与 2 楼均设有清晰的多语言图标指引牌。"
+        ],
+        tip: "如需使用电梯或协助指引，请随时告知 1 楼工作人员。"
       }
     }
   }
 ];
 
 /* ============================================================================
- * 3. 日常寒暄与特殊意图数据（自由输入时的加分体验）
+ * 3. Small Talk & Human Handoff (reads store & phone dynamically from STORE_CONFIG)
  * ========================================================================== */
 const SMALL_TALK = [
   {
     id: "greeting",
-    keywords: ["你好", "您好", "嗨", "哈喽", "在吗", "有人吗", "こんにちは", "こんばんは", "おはよう", "はじめまして", "hello", "hi"],
-    zh: {
-      title: "您好，欢迎光临！",
-      body: "我是樱花药妆・浅草伴手礼店的日中双语客服「小樱」。您可以直接点击下方常见问题，或输入关键词查询营业时间、免税、支付方式、Wi-Fi、行李寄存和推荐商品。"
-    },
-    ja: {
-      title: "いらっしゃいませ！",
-      body: "「さくら薬局・浅草お土産堂」のバイリンガル接客スタッフです。下のよくある質問をタップするか、営業時間・免税・決済・Wi-Fi・手荷物預かり・おすすめ商品などをキーワードでご入力ください。"
+    keywords: [
+      "hello", "hi", "hey", "good morning", "good afternoon", "good evening",
+      "你好", "您好", "嗨", "哈喽", "在吗", "有人吗",
+      "こんにちは", "こんばんは", "おはよう", "はじめまして"
+    ],
+    build(lang) {
+      const store = STORE_CONFIG[lang];
+      const count = FAQ_DATA.length;
+      if (lang === "ja") {
+        return {
+          title: "いらっしゃいませ！",
+          body: `${store.storeName}の${store.botName}です。下の${count}つのよくある質問をタップするか、営業時間・免税・決済・返品・お手洗いなどをキーワードでご入力ください。`
+        };
+      }
+      if (lang === "zh") {
+        return {
+          title: "您好，欢迎光临！",
+          body: `我是${store.storeName}的${store.botName}。您可以直接点击下方 ${count} 个常见问题，或输入关键词查询营业时间、免税、支付、退换货、洗手间与交通信息。`
+        };
+      }
+      return {
+        title: "Hello and welcome!",
+        body: `I'm ${store.botName} for ${store.storeName}. Tap any of the ${count} quick questions below or type a question about hours, tax-free shopping, payments, returns, or restrooms.`
+      };
     }
   },
   {
     id: "thanks",
-    keywords: ["谢谢", "感谢", "多谢", "辛苦", "明白", "好的", "ありがとう", "助かりました", "サンキュー", "thank", "thanks"],
-    zh: {
-      title: "不客气，祝您旅途愉快！",
-      body: "很高兴能帮到您。如果到店后还需要挑选商品或办理免税，随时欢迎向现场工作人员咨询，也祝您在东京玩得开心！"
-    },
-    ja: {
-      title: "どういたしまして！",
-      body: "お役に立てて嬉しいです。ご来店の際も免税手続きや商品選びなど、どうぞお気軽にスタッフまでお声がけください。素敵な日本旅行になりますように！"
+    keywords: [
+      "thank you", "thanks", "thx", "appreciate", "got it",
+      "谢谢", "感谢", "多谢", "辛苦", "明白", "好的",
+      "ありがとう", "助かりました", "サンキュー"
+    ],
+    build(lang) {
+      if (lang === "ja") {
+        return {
+          title: "どういたしまして！",
+          body: "お役に立てて嬉しいです。他にも気になることがございましたら、いつでもお尋ねください。"
+        };
+      }
+      if (lang === "zh") {
+        return {
+          title: "不客气，祝您旅途愉快！",
+          body: "很高兴能帮到您。如果还有任何问题，随时可以继续向我提问！"
+        };
+      }
+      return {
+        title: "You're very welcome!",
+        body: "Glad I could help. Feel free to ask anytime if you have more questions during your visit."
+      };
     }
   },
   {
     id: "staff",
-    keywords: ["人工", "店员", "中文店员", "客服电话", "电话", "联系", "スタッフ", "店員", "電話", "人間", "中国語スタッフ", "human", "contact"],
-    zh: {
-      title: "店内中文店员与联系方式",
-      body: "本店每日均安排有会说中文的店员驻店，到店后可直接用中文沟通。",
-      bullets: [
-        "门店咨询电话：03-5555-0192（演示用号码，受理时间 10:00 – 20:30）",
-        "现场服务：1 楼收银台与 2 楼免税专柜均配有中文导购牌"
-      ],
-      tip: "当前页面为离线演示版，后续接入真实店铺时可直接关联 LINE / 微信客服或企业微信。"
-    },
-    ja: {
-      title: "中国語対応スタッフ・お問い合わせ",
-      body: "当店には毎日中国語を話せるスタッフが常駐しておりますので、店頭でも安心してご相談いただけます。",
-      bullets: [
-        "店舗お電話：03-5555-0192（デモ番号／受付 10:00 – 20:30）",
-        "フロア案内：1階レジ・2階免税カウンターにて中国語対応が可能です"
-      ],
-      tip: "本ページはオフラインデモです。実運用時は LINE公式アカウントや有人チャットへの引き継ぎも組み込めます。"
+    keywords: [
+      "human", "agent", "staff", "contact", "phone", "call", "speak to someone",
+      "人工", "店员", "客服电话", "电话", "联系", "中文店员",
+      "スタッフ", "店員", "電話", "お問い合わせ", "人間"
+    ],
+    build(lang) {
+      const store = STORE_CONFIG[lang];
+      if (lang === "ja") {
+        return {
+          title: "店頭スタッフ・お問い合わせ（デモ）",
+          body: "店頭には多言語対応スタッフが常駐しており、その場で直接ご相談いただけます。",
+          bullets: [
+            `デモ連絡先：${store.demoPhone}（受付 10:00 – 20:30）`,
+            "フロア案内：1階サービスカウンター・レジにて対応いたします。"
+          ],
+          tip: "本ページはオフラインデモです。実導入時はLINE公式アカウントや有人チャットへの引き継ぎも連携可能です。"
+        };
+      }
+      if (lang === "zh") {
+        return {
+          title: "店内人工协助与联系方式（演示）",
+          body: "门店每日均安排有多语言店员驻店，到店后可直接沟通咨询。",
+          bullets: [
+            `演示电话：${store.demoPhone}（受理时间 10:00 – 20:30）`,
+            "现场服务：1 楼服务台与收银台均可提供多语言协助。"
+          ],
+          tip: "当前为离线演示版本，正式商用时可直接对接 LINE、企业微信或人工客服工单系统。"
+        };
+      }
+      return {
+        title: "In-Store Staff & Contact (Demo)",
+        body: "Multilingual staff are available on-site daily if you prefer speaking with a team member.",
+        bullets: [
+          `Demo Phone: ${store.demoPhone} (10:00 – 20:30)`,
+          "In-Store Desk: Visit the 1F Service Desk for direct assistance."
+        ],
+        tip: "This is an offline demo. Production deployments can escalate directly to LINE, email, or live human chat."
+      };
     }
   }
 ];
 
 /* ============================================================================
- * 4. 界面多语言 UI 文案
+ * 4. UI Strings for All 3 Languages (EN / JA / ZH)
  * ========================================================================== */
+const SUPPORTED_LANGS = ["en", "ja", "zh"];
+const LANG_STORAGE_KEY = "shaun_demo_lang";
+
+const LANG_LABELS = {
+  en: "English",
+  ja: "日本語",
+  zh: "中文"
+};
+
 const UI_TEXT = {
+  en: {
+    welcomeTitle: (store) => `Welcome to ${store.storeName}`,
+    welcomeBody: (store, count) =>
+      `Hello! I'm ${store.botName}. Tap any of the ${count} quick topics below or type a question in English, Japanese, or Chinese for an instant reply.`,
+    quickFaqLabel: "Quick Questions",
+    collapse: "Hide",
+    expand: "Show",
+    inputPlaceholder: "Ask in EN / JA / ZH (e.g., tax-free, returns, restroom, hours)…",
+    send: "Send",
+    composerHint: "Understands English, Japanese, and Chinese keywords. Switch languages anytime in the top bar.",
+    resetTitle: "Restart conversation",
+    ariaStoreInfo: "Store information",
+    ariaOpenInfo: "Open store information",
+    ariaCloseInfo: "Close store information",
+    ariaQuickFaq: "Quick questions",
+    ariaChatLog: "Conversation history",
+    ariaInputLabel: "Ask a question",
+    compareBtn: (targetLabel, isOpen) => (isOpen ? `Hide ${targetLabel}` : `View in ${targetLabel}`),
+    sourceLabel: (topic) => `Verified Store Guide · ${topic}`,
+    helpfulYes: "Helpful",
+    helpfulThanks: "Thanks for the feedback",
+    talkToStaff: "Talk to staff",
+    fallbackTitle: "I couldn't find an exact match",
+    fallbackBody:
+      "I'm running in offline keyword mode and didn't quite catch that. Try a shorter keyword (like “tax-free”, “returns”, “luggage”, or “restroom”), or pick a topic below:",
+    userSender: "You"
+  },
+  ja: {
+    welcomeTitle: (store) => `${store.storeName}へようこそ`,
+    welcomeBody: (store, count) =>
+      `いらっしゃいませ！${store.botName}です。下の${count}つのよくある質問をタップするか、日本語・英語・中国語でキーワードを入力してください。`,
+    quickFaqLabel: "よくある質問（タップで回答）",
+    collapse: "閉じる",
+    expand: "開く",
+    inputPlaceholder: "キーワードを入力（例：免税、返品、お手洗い、営業時間…）",
+    send: "送信",
+    composerHint: "日本語・英語・中国語のキーワードに対応。右上の切替で画面と履歴を即座に3言語切替できます。",
+    resetTitle: "会話をリセット",
+    ariaStoreInfo: "店舗情報",
+    ariaOpenInfo: "店舗情報を開く",
+    ariaCloseInfo: "店舗情報を閉じる",
+    ariaQuickFaq: "よくある質問",
+    ariaChatLog: "チャット履歴",
+    ariaInputLabel: "キーワードで質問を入力",
+    compareBtn: (targetLabel, isOpen) => (isOpen ? `${targetLabel}を閉じる` : `${targetLabel}で見る`),
+    sourceLabel: (topic) => `公式店舗ガイド · ${topic}`,
+    helpfulYes: "役に立った",
+    helpfulThanks: "ご回答ありがとうございます",
+    talkToStaff: "スタッフに相談",
+    fallbackTitle: "該当する案内が見つかりませんでした",
+    fallbackBody:
+      "申し訳ございません。オフラインのキーワード検索のためうまく読み取れませんでした。「免税」「返品」「荷物」「お手洗い」などの短いキーワード、または下のボタンからお選びください。",
+    userSender: "お客様"
+  },
   zh: {
-    welcomeTitle: "欢迎来到樱花药妆・浅草伴手礼店",
-    welcomeBody:
-      "您好！我是店内日中双语客服「小樱」。点击下方 8 个常见问题，或直接输入关键词（中/日文皆可），我将立即为您解答。",
+    welcomeTitle: (store) => `欢迎来到 ${store.storeName}`,
+    welcomeBody: (store, count) =>
+      `您好！我是${store.botName}。点击下方 ${count} 个常见问题，或直接输入中 / 日 / 英文关键词，我将立即为您解答。`,
     quickFaqLabel: "常见问题（点击即答）",
     collapse: "收起",
     expand: "展开",
-    inputPlaceholder: "输入关键词提问，如：免税、支付宝、几点关门、Wi-Fi…",
+    inputPlaceholder: "输入中/日/英文提问，如：免税、退货、洗手间、几点关门…",
     send: "发送",
-    composerHint: "支持中文或日语关键词自动识别，切换右上角语言可实时查看双语回复。",
+    composerHint: "支持英文、日语与中文关键词自动识别，切换右上角语言可实时翻译全部对话。",
     resetTitle: "重新开始对话",
     ariaStoreInfo: "店铺信息",
     ariaOpenInfo: "查看店铺信息",
@@ -432,71 +771,86 @@ const UI_TEXT = {
     ariaQuickFaq: "常见问题",
     ariaChatLog: "聊天记录",
     ariaInputLabel: "输入关键词提问",
-    showAltLang: "查看日本語原文",
-    hideAltLang: "收起日本語原文",
-    altLangTag: "日本語",
+    compareBtn: (targetLabel, isOpen) => (isOpen ? `收起${targetLabel}对照` : `查看${targetLabel}对照`),
+    sourceLabel: (topic) => `门店官方指南 · ${topic}`,
+    helpfulYes: "有帮助",
+    helpfulThanks: "感谢您的反馈",
+    talkToStaff: "联系人工店员",
     fallbackTitle: "暂未找到完全匹配的预设回答",
     fallbackBody:
-      "抱歉，我目前是离线关键词客服，暂时没理解您的问题。您可以试试输入更简短的关键词（如“免税”、“支付宝”、“行李”、“地址”），或直接点击下方热门问题：",
-    botSender: "小樱客服",
+      "抱歉，当前为离线关键词匹配模式，暂时没能理解您的问题。建议输入简短关键词（如“免税”、“退货”、“行李”、“洗手间”），或直接点击下方热门主题：",
     userSender: "您"
-  },
-  ja: {
-    welcomeTitle: "さくら薬局・浅草お土産堂へようこそ",
-    welcomeBody:
-      "いらっしゃいませ！日中バイリンガル接客スタッフの「さくら」です。下の8つのよくある質問をタップするか、キーワード（日本語・中国語どちらも可）を入力してください。",
-    quickFaqLabel: "よくある質問（タップで回答）",
-    collapse: "閉じる",
-    expand: "開く",
-    inputPlaceholder: "キーワードを入力（例：免税、Alipay、営業時間、Wi-Fi…）",
-    send: "送信",
-    composerHint: "日本語・中国語どちらのキーワードにも対応。右上の切替で画面と回答を即座に日中切替できます。",
-    resetTitle: "会話をリセット",
-    ariaStoreInfo: "店舗情報",
-    ariaOpenInfo: "店舗情報を表示",
-    ariaCloseInfo: "店舗情報を閉じる",
-    ariaQuickFaq: "よくある質問",
-    ariaChatLog: "チャット履歴",
-    ariaInputLabel: "キーワードで質問を入力",
-    showAltLang: "中国語訳を見る",
-    hideAltLang: "中国語訳を閉じる",
-    altLangTag: "中文",
-    fallbackTitle: "該当する案内が見つかりませんでした",
-    fallbackBody:
-      "申し訳ございません。オフラインのキーワード検索のためうまく読み取れませんでした。「免税」「支払い」「荷物」「アクセス」などの短いキーワード、または下のボタンからお選びください。",
-    botSender: "さくらスタッフ",
-    userSender: "お客様"
   }
 };
 
 /* ============================================================================
- * 5. 应用状态与核心逻辑（一般无需修改）
+ * 5. Weighted Trilingual Matching Engine & Application Logic
  * ========================================================================== */
 (function initApp() {
-  const state = {
-    lang: "zh", // 当前语言：'zh' | 'ja'
-    faqCollapsed: false,
-    isTyping: false,
-    messages: []
+  // Common Traditional -> Simplified Chinese normalization map
+  const TC_TO_SC = {
+    貨: "货", 稅: "税", 錢: "钱", 廁: "厕", 營: "营", 業: "业",
+    時: "时", 間: "间", 買: "买", 壞: "坏", 換: "换", 儲: "储",
+    網: "网", 絡: "络", 護: "护", 電: "电", 話: "话", 薦: "荐",
+    禮: "礼", 關: "关", 開: "开", 門: "门", 點: "点", 館: "馆",
+    車: "车", 鐵: "铁", 銀: "银", 聯: "联", 付: "付", 郵: "邮",
+    問: "问", 題: "题", 幫: "帮", 謝: "谢", 衛: "卫", 櫃: "柜",
+    檯: "台", 臺: "台", 碼: "码", 密: "密", 鐵: "铁", 飛: "飞",
+    機: "机", 場: "场", 離: "离", 境: "境", 藥: "药", 妝: "妆",
+    購: "购", 憑: "凭", 證: "证", 損: "损", 錯: "错", 裡: "里"
   };
 
-  // DOM 引用
+  function getInitialLang() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = (params.get("lang") || "").toLowerCase();
+      if (SUPPORTED_LANGS.includes(fromUrl)) {
+        try {
+          window.localStorage.setItem(LANG_STORAGE_KEY, fromUrl);
+        } catch (_) {}
+        return fromUrl;
+      }
+    } catch (_) {}
+
+    try {
+      const saved = (window.localStorage.getItem(LANG_STORAGE_KEY) || "").toLowerCase();
+      if (SUPPORTED_LANGS.includes(saved)) {
+        return saved;
+      }
+    } catch (_) {}
+
+    // English is the default on first load
+    return "en";
+  }
+
+  const state = {
+    lang: getInitialLang(),
+    faqCollapsed: false,
+    isTyping: false,
+    messages: [],
+    replyQueue: []
+  };
+
   const els = {
+    appShell: document.querySelector(".app-shell"),
     storePanel: document.getElementById("storePanel"),
     panelBackdrop: document.getElementById("panelBackdrop"),
     openInfoBtn: document.getElementById("openInfoBtn"),
     closeInfoBtn: document.getElementById("closeInfoBtn"),
+    brandEyebrow: document.getElementById("brandEyebrow"),
     storeName: document.getElementById("storeName"),
     storeTagline: document.getElementById("storeTagline"),
     storeTags: document.getElementById("storeTags"),
     storeInfoList: document.getElementById("storeInfoList"),
+    demoBadge: document.getElementById("demoBadge"),
     demoTitle: document.getElementById("demoTitle"),
     demoDesc: document.getElementById("demoDesc"),
     botName: document.getElementById("botName"),
     botStatus: document.getElementById("botStatus"),
     botSub: document.getElementById("botSub"),
-    langZhBtn: document.getElementById("langZhBtn"),
+    langEnBtn: document.getElementById("langEnBtn"),
     langJaBtn: document.getElementById("langJaBtn"),
+    langZhBtn: document.getElementById("langZhBtn"),
     resetChatBtn: document.getElementById("resetChatBtn"),
     chatMessages: document.getElementById("chatMessages"),
     quickFaqBar: document.getElementById("quickFaqBar"),
@@ -513,8 +867,8 @@ const UI_TEXT = {
 
   let msgIdCounter = 1;
   let typingTimer = null;
+  let langAnimTimer = null;
 
-  /** 获取当前时间 HH:MM */
   function getTimeString() {
     const now = new Date();
     const h = String(now.getHours()).padStart(2, "0");
@@ -522,48 +876,100 @@ const UI_TEXT = {
     return `${h}:${m}`;
   }
 
-  /** 文本标准化：全角转半角 + 小写 + 去除多余空白标点 */
-  function normalizeText(text) {
-    return String(text || "")
-      .replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+  /**
+   * Normalize text while keeping word spaces for ASCII boundary checks:
+   * - NFKC converts full-width Latin & half-width katakana (e.g., ｽｰﾂｹｰｽ -> スーツケース)
+   * - Maps common Traditional Chinese chars to Simplified Chinese
+   * - Lowercases & normalizes punctuation to spaces
+   */
+  function normalizeForSearch(raw) {
+    const nfkc = String(raw || "")
+      .normalize("NFKC")
       .toLowerCase()
-      .replace(/[\s　？?！!。、,.，：:；;（）()【】「」『』\-_]/g, "");
+      .replace(/./g, (ch) => TC_TO_SC[ch] || ch);
+    const spaced = nfkc
+      .replace(/[?!？！。、,.，：:；;（）()【】「」『』"'`~〜・/\\|_]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const compact = spaced.replace(/[\s\-]+/g, "");
+    return { spaced, compact };
   }
 
-  /** 关键词匹配引擎：返回命中的 FAQ 或 SMALL_TALK，未命中返回 null */
+  function isAsciiTerm(term) {
+    return /^[a-z0-9\s\-]+$/.test(term);
+  }
+
+  function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  /** Match ASCII keywords on word boundaries so "hi" never matches "China" or "ship" */
+  function matchesKeyword(normQuery, rawKeyword) {
+    const normKw = normalizeForSearch(rawKeyword);
+    if (!normKw.compact) return false;
+
+    if (isAsciiTerm(normKw.spaced)) {
+      const pattern = new RegExp(`(?:^|[^a-z0-9])${escapeRegex(normKw.spaced)}(?:$|[^a-z0-9])`);
+      if (pattern.test(normQuery.spaced)) return true;
+      // Also allow compact match for multi-word/hyphenated terms like "taxfree" vs "tax-free"
+      if (normKw.spaced.includes("-") || normKw.spaced.includes(" ")) {
+        const compactPattern = new RegExp(`(?:^|[^a-z0-9])${escapeRegex(normKw.compact)}(?:$|[^a-z0-9])`);
+        return compactPattern.test(normQuery.spaced.replace(/-/g, ""));
+      }
+      return false;
+    }
+
+    // CJK keyword: substring match against compact normalized query
+    return normQuery.compact.includes(normKw.compact);
+  }
+
+  /**
+   * Weighted intent matcher:
+   *   - Exact label/question match: +200
+   *   - Strong intent keyword:      +30 + length * 2
+   *   - Normal keyword:             +10 + length
+   *   - Weak/generic keyword:       +1 (only wins when no strong/normal topic matches)
+   */
   function findBestMatch(rawQuery) {
-    const query = normalizeText(rawQuery);
-    if (!query) return null;
+    const normQuery = normalizeForSearch(rawQuery);
+    if (!normQuery.compact) return null;
 
     let bestFaq = null;
     let bestScore = 0;
 
     for (const faq of FAQ_DATA) {
       let score = 0;
-      const zhLabel = normalizeText(faq.zh.label);
-      const jaLabel = normalizeText(faq.ja.label);
-      const zhQuestion = normalizeText(faq.zh.question);
-      const jaQuestion = normalizeText(faq.ja.question);
+      let strongHits = 0;
 
-      if (query === zhLabel || query === jaLabel || query === zhQuestion || query === jaQuestion) {
-        score += 120;
-      }
-
-      let hitCount = 0;
-      for (const kw of faq.keywords) {
-        const nkw = normalizeText(kw);
-        if (!nkw) continue;
-        if (query.includes(nkw)) {
-          score += nkw.length * 4 + 5;
-          hitCount += 1;
-        } else if (nkw.length >= 2 && query.length >= 2 && nkw.includes(query)) {
-          score += query.length * 2;
-          hitCount += 1;
+      for (const l of SUPPORTED_LANGS) {
+        const nLabel = normalizeForSearch(faq[l].label).compact;
+        const nQuestion = normalizeForSearch(faq[l].question).compact;
+        if (normQuery.compact === nLabel || normQuery.compact === nQuestion) {
+          score += 200;
         }
       }
 
-      if (hitCount > 1) {
-        score += hitCount * 4;
+      for (const kw of faq.strongKeywords || []) {
+        if (matchesKeyword(normQuery, kw)) {
+          score += 30 + Math.min(kw.length, 10) * 2;
+          strongHits += 1;
+        }
+      }
+
+      for (const kw of faq.normalKeywords || []) {
+        if (matchesKeyword(normQuery, kw)) {
+          score += 10 + Math.min(kw.length, 6);
+        }
+      }
+
+      for (const kw of faq.weakKeywords || []) {
+        if (matchesKeyword(normQuery, kw)) {
+          score += 1;
+        }
+      }
+
+      if (strongHits > 1) {
+        score += strongHits * 5;
       }
 
       if (score > bestScore) {
@@ -572,23 +978,31 @@ const UI_TEXT = {
       }
     }
 
+    // Check small talk; strong FAQ hits always beat small talk
+    let matchedTalk = null;
+    for (const talk of SMALL_TALK) {
+      for (const kw of talk.keywords) {
+        if (matchesKeyword(normQuery, kw)) {
+          matchedTalk = talk;
+          break;
+        }
+      }
+      if (matchedTalk) break;
+    }
+
+    if (bestFaq && bestScore >= 10) {
+      return { type: "faq", item: bestFaq };
+    }
+    if (matchedTalk) {
+      return { type: "smalltalk", item: matchedTalk };
+    }
     if (bestFaq && bestScore > 0) {
       return { type: "faq", item: bestFaq };
     }
-
-    for (const talk of SMALL_TALK) {
-      for (const kw of talk.keywords) {
-        const nkw = normalizeText(kw);
-        if (nkw && (query.includes(nkw) || (query.length >= 2 && nkw.includes(query)))) {
-          return { type: "smalltalk", item: talk };
-        }
-      }
-    }
-
     return null;
   }
 
-  /** 创建结构化回答内容 DOM */
+  /** Build structured answer DOM fragment */
   function buildAnswerContent(answerObj) {
     const frag = document.createDocumentFragment();
 
@@ -627,16 +1041,15 @@ const UI_TEXT = {
     return frag;
   }
 
-  /** 渲染静态 UI（侧边栏、顶栏、快捷问题、输入框） */
+  /** Render static chrome (sidebar, header, quick FAQ chips, composer) */
   function renderChrome() {
     const lang = state.lang;
     const store = STORE_CONFIG[lang];
     const ui = UI_TEXT[lang];
 
-    document.documentElement.lang = lang === "zh" ? "zh-CN" : "ja";
+    document.documentElement.lang = store.htmlLang;
     document.title = store.pageTitle;
 
-    // 侧边栏与无障碍标签
     els.storePanel.setAttribute("aria-label", ui.ariaStoreInfo);
     els.openInfoBtn.setAttribute("aria-label", ui.ariaOpenInfo);
     els.closeInfoBtn.setAttribute("aria-label", ui.ariaCloseInfo);
@@ -645,15 +1058,18 @@ const UI_TEXT = {
     if (els.chatInputLabel) {
       els.chatInputLabel.textContent = ui.ariaInputLabel;
     }
+
+    els.brandEyebrow.textContent = store.brandEyebrow;
     els.storeName.textContent = store.storeName;
     els.storeTagline.textContent = store.storeTagline;
+    els.demoBadge.textContent = store.demoBadge;
     els.demoTitle.textContent = store.demoTitle;
     els.demoDesc.textContent = store.demoDesc;
 
     els.storeTags.innerHTML = "";
     for (const tag of store.tags) {
       const span = document.createElement("span");
-      span.className = tag.style === "jade" ? "store-tag is-jade" : "store-tag";
+      span.className = tag.style === "emerald" ? "store-tag is-emerald" : "store-tag";
       span.textContent = tag.text;
       els.storeTags.appendChild(span);
     }
@@ -676,20 +1092,20 @@ const UI_TEXT = {
       els.storeInfoList.appendChild(box);
     }
 
-    // 聊天顶栏
     els.botName.textContent = store.botName;
     els.botStatus.textContent = store.botStatus;
     els.botSub.textContent = store.botSub;
 
-    els.langZhBtn.classList.toggle("is-active", lang === "zh");
-    els.langZhBtn.setAttribute("aria-pressed", String(lang === "zh"));
+    els.langEnBtn.classList.toggle("is-active", lang === "en");
+    els.langEnBtn.setAttribute("aria-pressed", String(lang === "en"));
     els.langJaBtn.classList.toggle("is-active", lang === "ja");
     els.langJaBtn.setAttribute("aria-pressed", String(lang === "ja"));
+    els.langZhBtn.classList.toggle("is-active", lang === "zh");
+    els.langZhBtn.setAttribute("aria-pressed", String(lang === "zh"));
 
     els.resetChatBtn.title = ui.resetTitle;
     els.resetChatBtn.setAttribute("aria-label", ui.resetTitle);
 
-    // 快捷预设问题栏（8 个预设问题）
     els.quickFaqLabel.textContent = ui.quickFaqLabel;
     els.toggleFaqBtn.textContent = state.faqCollapsed ? ui.expand : ui.collapse;
     els.toggleFaqBtn.setAttribute("aria-expanded", String(!state.faqCollapsed));
@@ -715,167 +1131,289 @@ const UI_TEXT = {
       els.quickFaqList.appendChild(btn);
     }
 
-    // 输入区
     els.chatInput.placeholder = ui.inputPlaceholder;
     els.sendBtn.setAttribute("aria-label", ui.send);
     els.sendBtnText.textContent = ui.send;
     els.composerHint.textContent = ui.composerHint;
   }
 
-  /** 渲染聊天消息流 */
-  function renderMessages(scrollToBottom = true) {
+  /** Build a single message DOM element (allows incremental append without history flicker) */
+  function createMessageNode(msg, animate) {
     const lang = state.lang;
-    const altLang = lang === "zh" ? "ja" : "zh";
+    const store = STORE_CONFIG[lang];
     const ui = UI_TEXT[lang];
 
-    els.chatMessages.innerHTML = "";
+    const row = document.createElement("div");
+    row.className = `msg-row ${msg.role === "user" ? "is-user" : "is-bot"}${animate ? " is-entering" : ""}`;
+    row.dataset.msgId = String(msg.id);
 
-    for (const msg of state.messages) {
-      const row = document.createElement("div");
-      row.className = `msg-row ${msg.role === "user" ? "is-user" : "is-bot"}`;
+    const bubble = document.createElement("div");
+    bubble.className = "msg-bubble";
 
-      const bubble = document.createElement("div");
-      bubble.className = "msg-bubble";
-
-      if (msg.role === "user") {
-        // 用户点击预设问题时跟随语言切换；手动输入内容保持原样
-        if (msg.kind === "faq_user") {
-          const faq = FAQ_DATA.find((f) => f.id === msg.faqId);
-          bubble.textContent = faq ? faq[lang].question : msg.text;
-        } else {
-          bubble.textContent = msg.text;
-        }
+    if (msg.role === "user") {
+      if (msg.kind === "faq_user") {
+        const faq = FAQ_DATA.find((f) => f.id === msg.faqId);
+        bubble.textContent = faq ? faq[lang].question : msg.text;
       } else {
-        // 机器人消息
-        if (msg.kind === "welcome") {
-          bubble.appendChild(
-            buildAnswerContent({
-              title: ui.welcomeTitle,
-              body: ui.welcomeBody
-            })
-          );
-        } else if (msg.kind === "faq_bot") {
-          const faq = FAQ_DATA.find((f) => f.id === msg.faqId);
-          if (faq) {
-            bubble.appendChild(buildAnswerContent(faq[lang].answer));
-            appendAltLangToggle(bubble, msg, faq[altLang].answer, ui);
-          }
-        } else if (msg.kind === "smalltalk_bot") {
-          const talk = SMALL_TALK.find((t) => t.id === msg.talkId);
-          if (talk) {
-            bubble.appendChild(buildAnswerContent(talk[lang]));
-            appendAltLangToggle(bubble, msg, talk[altLang], ui);
-          }
-        } else if (msg.kind === "fallback") {
-          bubble.appendChild(
-            buildAnswerContent({
-              title: ui.fallbackTitle,
-              body: ui.fallbackBody
-            })
-          );
-          const sugWrap = document.createElement("div");
-          sugWrap.className = "inline-suggestions";
-          for (const faq of FAQ_DATA.slice(0, 4)) {
-            const chip = document.createElement("button");
-            chip.type = "button";
-            chip.className = "inline-chip";
-            chip.textContent = faq[lang].label;
-            chip.addEventListener("click", () => handleFaqClick(faq.id));
-            sugWrap.appendChild(chip);
-          }
-          bubble.appendChild(sugWrap);
-        }
+        bubble.textContent = msg.text;
       }
+    } else if (msg.kind === "welcome") {
+      bubble.appendChild(
+        buildAnswerContent({
+          title: ui.welcomeTitle(store),
+          body: ui.welcomeBody(store, FAQ_DATA.length)
+        })
+      );
+    } else if (msg.kind === "faq_bot") {
+      const faq = FAQ_DATA.find((f) => f.id === msg.faqId);
+      if (faq) {
+        const sourceTag = document.createElement("div");
+        sourceTag.className = "msg-source-tag";
+        const dot = document.createElement("span");
+        dot.className = "msg-source-dot";
+        dot.setAttribute("aria-hidden", "true");
+        const txt = document.createElement("span");
+        txt.textContent = ui.sourceLabel(faq[lang].label);
+        sourceTag.appendChild(dot);
+        sourceTag.appendChild(txt);
+        bubble.appendChild(sourceTag);
 
-      const meta = document.createElement("div");
-      meta.className = "msg-meta";
-      meta.textContent = `${msg.role === "user" ? ui.userSender : ui.botSender} · ${msg.time}`;
-
-      row.appendChild(bubble);
-      row.appendChild(meta);
-      els.chatMessages.appendChild(row);
+        bubble.appendChild(buildAnswerContent(faq[lang].answer));
+        appendAltLangControls(bubble, msg, (targetLang) => faq[targetLang].answer, ui, true);
+      }
+    } else if (msg.kind === "smalltalk_bot") {
+      const talk = SMALL_TALK.find((t) => t.id === msg.talkId);
+      if (talk) {
+        bubble.appendChild(buildAnswerContent(talk.build(lang)));
+        appendAltLangControls(bubble, msg, (targetLang) => talk.build(targetLang), ui, false);
+      }
+    } else if (msg.kind === "fallback") {
+      bubble.appendChild(
+        buildAnswerContent({
+          title: ui.fallbackTitle,
+          body: ui.fallbackBody
+        })
+      );
+      const sugWrap = document.createElement("div");
+      sugWrap.className = "inline-suggestions";
+      for (const faqId of ["taxfree", "returns", "luggage", "restroom"]) {
+        const faq = FAQ_DATA.find((f) => f.id === faqId);
+        if (!faq) continue;
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "inline-chip";
+        chip.textContent = faq[lang].label;
+        chip.addEventListener("click", () => handleFaqClick(faq.id));
+        sugWrap.appendChild(chip);
+      }
+      const staffChip = document.createElement("button");
+      staffChip.type = "button";
+      staffChip.className = "handoff-btn";
+      staffChip.textContent = ui.talkToStaff;
+      staffChip.addEventListener("click", handleStaffHandoff);
+      sugWrap.appendChild(staffChip);
+      bubble.appendChild(sugWrap);
     }
 
-    // 正在输入指示器
-    if (state.isTyping) {
-      const typingRow = document.createElement("div");
-      typingRow.className = "msg-row is-bot";
-      typingRow.innerHTML = `
-        <div class="msg-bubble">
-          <div class="typing-dots" aria-label="typing">
-            <span></span><span></span><span></span>
-          </div>
-        </div>
-      `;
-      els.chatMessages.appendChild(typingRow);
-    }
+    const meta = document.createElement("div");
+    meta.className = "msg-meta";
+    meta.textContent = `${msg.role === "user" ? ui.userSender : store.botName} · ${msg.time}`;
 
-    if (scrollToBottom) {
-      els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
-    }
+    row.appendChild(bubble);
+    row.appendChild(meta);
+    return row;
   }
 
-  /** 为机器人回答增加“查看另一语言原文”折叠对照功能 */
-  function appendAltLangToggle(bubble, msg, altAnswerObj, ui) {
+  /** Inline side-by-side comparison toggles + helpfulness feedback (Intercom Fin pattern) */
+  function appendAltLangControls(bubble, msg, getAnswerForLang, ui, includeFeedback) {
+    const otherLangs = SUPPORTED_LANGS.filter((l) => l !== state.lang);
     const actions = document.createElement("div");
     actions.className = "msg-actions";
 
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "translate-btn";
-    btn.textContent = msg.showAlt ? ui.hideAltLang : ui.showAltLang;
-    btn.addEventListener("click", () => {
-      msg.showAlt = !msg.showAlt;
-      const isLastMsg = state.messages.length > 0 && state.messages[state.messages.length - 1].id === msg.id;
-      renderMessages(msg.showAlt && isLastMsg);
-    });
+    for (const targetLang of otherLangs) {
+      const isOpen = msg.altLang === targetLang;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `translate-btn${isOpen ? " is-active" : ""}`;
+      btn.setAttribute("aria-pressed", String(isOpen));
+      btn.textContent = ui.compareBtn(LANG_LABELS[targetLang], isOpen);
+      btn.addEventListener("click", () => {
+        msg.altLang = msg.altLang === targetLang ? null : targetLang;
+        updateMessageNodeInPlace(msg, targetLang);
+      });
+      actions.appendChild(btn);
+    }
 
-    actions.appendChild(btn);
+    if (includeFeedback) {
+      const fbGroup = document.createElement("div");
+      fbGroup.className = "msg-feedback-group";
+
+      const fbBtn = document.createElement("button");
+      fbBtn.type = "button";
+      const isLiked = msg.feedback === "up";
+      fbBtn.className = `feedback-btn${isLiked ? " is-selected" : ""}`;
+      fbBtn.setAttribute("aria-pressed", String(isLiked));
+      fbBtn.textContent = isLiked ? `✓ ${ui.helpfulThanks}` : `👍 ${ui.helpfulYes}`;
+      fbBtn.addEventListener("click", () => {
+        msg.feedback = msg.feedback === "up" ? null : "up";
+        updateMessageNodeInPlace(msg, null);
+      });
+      fbGroup.appendChild(fbBtn);
+      actions.appendChild(fbGroup);
+    }
+
     bubble.appendChild(actions);
 
-    if (msg.showAlt) {
+    if (msg.altLang && msg.altLang !== state.lang) {
       const altBox = document.createElement("div");
       altBox.className = "alt-lang-box";
+      altBox.setAttribute("lang", STORE_CONFIG[msg.altLang].htmlLang);
 
       const tag = document.createElement("span");
       tag.className = "alt-lang-tag";
-      tag.textContent = ui.altLangTag;
+      tag.textContent = LANG_LABELS[msg.altLang];
       altBox.appendChild(tag);
-      altBox.appendChild(buildAnswerContent(altAnswerObj));
+      altBox.appendChild(buildAnswerContent(getAnswerForLang(msg.altLang)));
       bubble.appendChild(altBox);
     }
   }
 
-  /** 推入机器人回复（带短暂拟真输入动画） */
-  function queueBotReply(botMsgPayload) {
-    if (typingTimer) {
-      clearTimeout(typingTimer);
-      typingTimer = null;
+  function handleStaffHandoff() {
+    const ui = UI_TEXT[state.lang];
+    appendMessage({
+      id: msgIdCounter++,
+      role: "user",
+      kind: "free_user",
+      text: ui.talkToStaff,
+      time: getTimeString()
+    });
+    enqueueBotReply({
+      kind: "smalltalk_bot",
+      talkId: "staff"
+    });
+  }
+
+  /** Replace a single message node in place (preserves focus & avoids history flicker) */
+  function updateMessageNodeInPlace(msg, restoreFocusLang) {
+    const existing = els.chatMessages.querySelector(`.msg-row[data-msg-id="${msg.id}"]`);
+    if (!existing) return;
+    const replacement = createMessageNode(msg, false);
+    existing.replaceWith(replacement);
+
+    if (restoreFocusLang) {
+      const btns = replacement.querySelectorAll(".translate-btn");
+      const otherLangs = SUPPORTED_LANGS.filter((l) => l !== state.lang);
+      const idx = otherLangs.indexOf(restoreFocusLang);
+      if (idx >= 0 && btns[idx]) {
+        btns[idx].focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function createTypingNode() {
+    const typingRow = document.createElement("div");
+    typingRow.className = "msg-row is-bot is-entering";
+    typingRow.id = "typingIndicatorRow";
+    typingRow.innerHTML = `
+      <div class="msg-bubble">
+        <div class="typing-dots" aria-label="typing">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    `;
+    return typingRow;
+  }
+
+  function removeTypingNode() {
+    const existing = document.getElementById("typingIndicatorRow");
+    if (existing) existing.remove();
+  }
+
+  function scrollNewMessageIntoView(node) {
+    if (!node) return;
+    // Keep the top of a tall bot reply visible on compact screens
+    const container = els.chatMessages;
+    const msgHeight = node.offsetHeight;
+    if (msgHeight > container.clientHeight * 0.72) {
+      container.scrollTop = Math.max(0, node.offsetTop - 12);
+    } else {
+      container.scrollTop = container.scrollHeight;
+    }
+  }
+
+  /** Append one new message cleanly without re-rendering prior history */
+  function appendMessage(msg) {
+    state.messages.push(msg);
+    removeTypingNode();
+    const node = createMessageNode(msg, true);
+    els.chatMessages.appendChild(node);
+    if (state.isTyping) {
+      els.chatMessages.appendChild(createTypingNode());
+    }
+    scrollNewMessageIntoView(node);
+  }
+
+  /** Full re-render ONLY when switching language or resetting chat (no flicker animation) */
+  function renderAllMessages(scrollToBottom) {
+    const prevScrollTop = els.chatMessages.scrollTop;
+    els.chatMessages.innerHTML = "";
+    for (const msg of state.messages) {
+      els.chatMessages.appendChild(createMessageNode(msg, false));
+    }
+    if (state.isTyping) {
+      els.chatMessages.appendChild(createTypingNode());
+    }
+    if (scrollToBottom) {
+      els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+    } else {
+      els.chatMessages.scrollTop = prevScrollTop;
+    }
+  }
+
+  /** FIFO reply queue so rapid double-clicks never drop an answer */
+  function enqueueBotReply(payload) {
+    state.replyQueue.push(payload);
+    if (!state.isTyping) {
+      processReplyQueue();
+    }
+  }
+
+  function processReplyQueue() {
+    if (state.replyQueue.length === 0) {
+      state.isTyping = false;
+      removeTypingNode();
+      return;
     }
 
     state.isTyping = true;
-    renderMessages(true);
+    removeTypingNode();
+    const typingNode = createTypingNode();
+    els.chatMessages.appendChild(typingNode);
+    els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
 
+    const nextPayload = state.replyQueue.shift();
     typingTimer = setTimeout(() => {
+      typingTimer = null;
       state.isTyping = false;
-      state.messages.push({
+      appendMessage({
         id: msgIdCounter++,
         role: "bot",
         time: getTimeString(),
-        showAlt: false,
-        ...botMsgPayload
+        altLang: null,
+        ...nextPayload
       });
-      renderMessages(true);
-      typingTimer = null;
-    }, 260);
+
+      if (state.replyQueue.length > 0) {
+        processReplyQueue();
+      }
+    }, 240);
   }
 
-  /** 点击预设问题 */
   function handleFaqClick(faqId) {
     const faq = FAQ_DATA.find((f) => f.id === faqId);
     if (!faq) return;
 
-    state.messages.push({
+    appendMessage({
       id: msgIdCounter++,
       role: "user",
       kind: "faq_user",
@@ -883,55 +1421,72 @@ const UI_TEXT = {
       text: faq[state.lang].question,
       time: getTimeString()
     });
-    renderMessages(true);
 
-    queueBotReply({
+    enqueueBotReply({
       kind: "faq_bot",
       faqId: faq.id
     });
   }
 
-  /** 提交自由输入文本 */
   function handleUserSubmit(event) {
     event.preventDefault();
     const raw = els.chatInput.value.trim();
     if (!raw) return;
 
     els.chatInput.value = "";
-    state.messages.push({
+    appendMessage({
       id: msgIdCounter++,
       role: "user",
       kind: "free_user",
       text: raw,
       time: getTimeString()
     });
-    renderMessages(true);
 
     const matched = findBestMatch(raw);
     if (matched && matched.type === "faq") {
-      queueBotReply({ kind: "faq_bot", faqId: matched.item.id });
+      enqueueBotReply({ kind: "faq_bot", faqId: matched.item.id });
     } else if (matched && matched.type === "smalltalk") {
-      queueBotReply({ kind: "smalltalk_bot", talkId: matched.item.id });
+      enqueueBotReply({ kind: "smalltalk_bot", talkId: matched.item.id });
     } else {
-      queueBotReply({ kind: "fallback" });
+      enqueueBotReply({ kind: "fallback" });
     }
   }
 
-  /** 切换语言 */
   function setLanguage(nextLang) {
-    if (nextLang !== "zh" && nextLang !== "ja") return;
-    if (state.lang === nextLang) return;
+    if (!SUPPORTED_LANGS.includes(nextLang) || state.lang === nextLang) return;
     state.lang = nextLang;
+
+    // Clear alt-language drawer if it matches the newly selected primary language
+    for (const msg of state.messages) {
+      if (msg.altLang === nextLang) {
+        msg.altLang = null;
+      }
+    }
+
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, nextLang);
+    } catch (_) {}
+
+    if (els.appShell) {
+      els.appShell.classList.remove("is-lang-switching");
+      void els.appShell.offsetWidth;
+      els.appShell.classList.add("is-lang-switching");
+      if (langAnimTimer) clearTimeout(langAnimTimer);
+      langAnimTimer = setTimeout(() => {
+        els.appShell.classList.remove("is-lang-switching");
+      }, 220);
+    }
+
     renderChrome();
-    renderMessages(false);
+    renderAllMessages(false);
   }
 
-  /** 重置对话 */
   function resetConversation() {
     if (typingTimer) {
       clearTimeout(typingTimer);
       typingTimer = null;
     }
+    state.replyQueue = [];
     state.isTyping = false;
     state.messages = [
       {
@@ -941,24 +1496,49 @@ const UI_TEXT = {
         time: getTimeString()
       }
     ];
-    renderMessages(true);
+    renderAllMessages(true);
   }
 
-  /** 移动端店铺信息抽屉开关 */
+  function isMobileViewport() {
+    return window.matchMedia("(max-width: 860px)").matches;
+  }
+
   function setStoreDrawer(open) {
-    els.storePanel.classList.toggle("is-open", open);
-    els.panelBackdrop.hidden = !open;
-    els.openInfoBtn.setAttribute("aria-expanded", String(open));
-    if (open) {
+    const shouldOpen = Boolean(open) && isMobileViewport();
+    els.storePanel.classList.toggle("is-open", shouldOpen);
+    els.panelBackdrop.hidden = !shouldOpen;
+    els.openInfoBtn.setAttribute("aria-expanded", String(shouldOpen));
+    syncDrawerAccessibility(shouldOpen);
+
+    if (shouldOpen) {
       els.closeInfoBtn.focus();
     } else if (document.activeElement === els.closeInfoBtn) {
       els.openInfoBtn.focus();
     }
   }
 
-  // 事件绑定
-  els.langZhBtn.addEventListener("click", () => setLanguage("zh"));
+  function syncDrawerAccessibility(isOpen) {
+    if (isMobileViewport()) {
+      const hidden = !isOpen;
+      els.storePanel.setAttribute("aria-hidden", String(hidden));
+      if ("inert" in els.storePanel) {
+        els.storePanel.inert = hidden;
+      }
+    } else {
+      els.storePanel.removeAttribute("aria-hidden");
+      if ("inert" in els.storePanel) {
+        els.storePanel.inert = false;
+      }
+      els.storePanel.classList.remove("is-open");
+      els.panelBackdrop.hidden = true;
+      els.openInfoBtn.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  // Event bindings
+  els.langEnBtn.addEventListener("click", () => setLanguage("en"));
   els.langJaBtn.addEventListener("click", () => setLanguage("ja"));
+  els.langZhBtn.addEventListener("click", () => setLanguage("zh"));
   els.resetChatBtn.addEventListener("click", resetConversation);
   els.chatForm.addEventListener("submit", handleUserSubmit);
 
@@ -977,7 +1557,22 @@ const UI_TEXT = {
     }
   });
 
-  // 首次启动渲染
+  window.addEventListener("resize", () => {
+    syncDrawerAccessibility(els.storePanel.classList.contains("is-open"));
+  });
+
+  // Expose matching helper for automated verification without polluting UI
+  window.__CHATBOT_DEMO__ = {
+    findBestMatch,
+    getState: () => ({
+      lang: state.lang,
+      messageCount: state.messages.length,
+      queueLength: state.replyQueue.length
+    })
+  };
+
+  // Initial boot
   renderChrome();
+  syncDrawerAccessibility(false);
   resetConversation();
 })();
