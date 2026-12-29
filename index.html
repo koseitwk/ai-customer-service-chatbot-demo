@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Shaun Automation — AI Customer Service | TOKYO SELECT Demo</title>
+  <meta name="description" content="Demo of a trilingual (English, Japanese, Chinese) customer service assistant for shops, by Shaun Automation. Fictional store data." />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%231d4ed8'/%3E%3Cpath d='M11 13.5a2.5 2.5 0 0 1 2.5-2.5h9a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-6l-4 3v-3a1.5 1.5 0 0 1-1.5-1.5z' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -23,9 +26,8 @@
               </svg>
             </span>
             <div class="brand-copy">
-              <span class="brand-eyebrow" id="brandEyebrow">Shaun Automation · AI Customer Service</span>
-              <h1 class="store-name" id="storeName">TOKYO SELECT — Asakusa</h1>
-              <p class="store-tagline" id="storeTagline">Curated Tokyo Lifestyle &amp; Souvenir Boutique (Demo)</p>
+              <p class="brand-name" id="brandName">Shaun Automation</p>
+              <p class="brand-tagline" id="brandTagline">AI Customer Service</p>
             </div>
           </div>
           <button type="button" class="icon-btn mobile-only" id="closeInfoBtn" aria-label="Close store information">
@@ -35,14 +37,18 @@
           </button>
         </div>
 
-        <div class="store-tags" id="storeTags"></div>
+        <div class="store-intro">
+          <h1 class="store-name" id="storeName">TOKYO SELECT — Asakusa</h1>
+          <p class="store-tagline" id="storeTagline">Tokyo lifestyle goods and souvenirs</p>
+          <div class="store-tags" id="storeTags"></div>
+        </div>
 
-        <div class="store-info-list" id="storeInfoList"></div>
+        <dl class="store-info-list" id="storeInfoList"></dl>
 
         <div class="demo-card">
           <div class="demo-card-head">
             <span class="demo-badge" id="demoBadge">DEMO</span>
-            <span class="demo-card-title" id="demoTitle">Offline-Ready Portfolio Demo</span>
+            <span class="demo-card-title" id="demoTitle">About this demo</span>
           </div>
           <p class="demo-card-desc" id="demoDesc"></p>
         </div>
@@ -70,18 +76,18 @@
               <span class="bot-name" id="botName">Concierge AI</span>
               <span class="status-pill" id="statusPill">
                 <span class="status-dot" aria-hidden="true"></span>
-                <span class="status-text" id="botStatus">Instant Reply</span>
+                <span class="status-text" id="botStatus">Instant replies</span>
               </span>
             </div>
-            <p class="bot-sub" id="botSub">Hours · Tax-Free · Payments · Returns · Access</p>
+            <p class="bot-sub" id="botSub">Hours · Tax-Free · Payments · Returns · Restroom · Access</p>
           </div>
         </div>
 
         <div class="chat-header-right">
-          <div class="lang-switch" role="group" aria-label="Language switcher">
-            <button type="button" class="lang-btn is-active" data-lang="en" id="langEnBtn" aria-pressed="true">EN</button>
-            <button type="button" class="lang-btn" data-lang="ja" id="langJaBtn" aria-pressed="false">日本語</button>
-            <button type="button" class="lang-btn" data-lang="zh" id="langZhBtn" aria-pressed="false">中文</button>
+          <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn is-active" data-lang="en" id="langEnBtn" lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-lang="ja" id="langJaBtn" lang="ja" aria-pressed="false">日本語</button>
+            <button type="button" class="lang-btn" data-lang="zh" id="langZhBtn" lang="zh-CN" aria-pressed="false">中文</button>
           </div>
           <button type="button" class="icon-btn" id="resetChatBtn" title="Restart conversation" aria-label="Restart conversation">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -98,7 +104,7 @@
       <!-- Quick Preset FAQ Bar (9 core retail topics) -->
       <section class="quick-faq-bar" id="quickFaqBar" aria-label="Quick questions">
         <div class="quick-faq-head">
-          <span class="quick-faq-label" id="quickFaqLabel">Quick Questions</span>
+          <span class="quick-faq-label" id="quickFaqLabel">Quick questions</span>
           <button type="button" class="text-toggle-btn" id="toggleFaqBtn" aria-controls="quickFaqList" aria-expanded="true">Hide</button>
         </div>
         <div class="quick-faq-list" id="quickFaqList"></div>
@@ -114,9 +120,9 @@
             class="chat-input"
             autocomplete="off"
             maxlength="160"
-            placeholder="Ask in English, Japanese, or Chinese (e.g., tax-free, returns, restroom)…"
+            placeholder="Ask a question…"
           />
-          <button type="submit" id="sendBtn" class="send-btn" aria-label="Send message">
+          <button type="submit" id="sendBtn" class="send-btn" aria-label="Send">
             <span id="sendBtnText">Send</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M22 2L11 13" />
@@ -124,7 +130,7 @@
             </svg>
           </button>
         </form>
-        <p class="composer-hint" id="composerHint">Understands English, Japanese, and Chinese keywords. Switch languages anytime in the top bar.</p>
+        <p class="composer-hint" id="composerHint">Type in English, Japanese or Chinese. Switching language translates the whole conversation.</p>
       </footer>
     </main>
   </div>
@@ -132,6 +138,13 @@
   <!-- Mobile Drawer Backdrop -->
   <div class="panel-backdrop" id="panelBackdrop" hidden></div>
 
+  <noscript>
+    <p class="noscript-note">
+      Please enable JavaScript to use this demo.<br />
+      <span lang="ja">このデモを使うには JavaScript を有効にしてください。</span><br />
+      <span lang="zh-CN">请启用 JavaScript 后使用本演示。</span>
+    </p>
+  </noscript>
   <script src="./app.js"></script>
 </body>
 </html>
