@@ -10,70 +10,12 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <!-- Warm static ambient mesh + lightweight CSS falling sakura petals (zero external assets, GPU-composited) -->
+  <!-- Warm static ambient mesh (zero external assets) -->
   <div class="ambient-bg" aria-hidden="true">
     <span class="ambient-orb ambient-orb-1"></span>
     <span class="ambient-orb ambient-orb-2"></span>
     <span class="ambient-orb ambient-orb-3"></span>
     <span class="ambient-grid"></span>
-    <div class="sakura-layer" id="sakuraLayer" aria-hidden="true">
-      <!-- 8 all-viewport petals (always present on desktop & mobile) -->
-      <span class="sakura-petal petal-a is-static-keep" style="--x: 6%; --size: 16px; --dur: 19s; --delay: -3s; --sway: 34px; --rot: 220deg; --op: 0.56; --rx: 5%; --ry: 9%;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2ZM12 2C11.4 3.6 11.4 4.8 12 5.6C12.6 4.8 12.6 3.6 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-b is-static-keep" style="--x: 19%; --size: 13px; --dur: 23s; --delay: -11s; --sway: -28px; --rot: -190deg; --op: 0.44; --rx: 12%; --ry: 84%;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-c" style="--x: 33%; --size: 15px; --dur: 17s; --delay: -7s; --sway: 26px; --rot: 260deg; --op: 0.48;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-a" style="--x: 49%; --size: 12px; --dur: 25s; --delay: -16s; --sway: -30px; --rot: 170deg; --op: 0.38;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-b is-static-keep" style="--x: 64%; --size: 17px; --dur: 20s; --delay: -5s; --sway: 36px; --rot: -240deg; --op: 0.50; --rx: 93%; --ry: 14%;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-c" style="--x: 78%; --size: 14px; --dur: 22s; --delay: -14s; --sway: -24px; --rot: 210deg; --op: 0.45;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-a is-static-keep" style="--x: 88%; --size: 16px; --dur: 18s; --delay: -9s; --sway: 30px; --rot: -210deg; --op: 0.54; --rx: 90%; --ry: 82%;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-b is-static-keep" style="--x: 95%; --size: 13px; --dur: 24s; --delay: -19s; --sway: -26px; --rot: 180deg; --op: 0.46; --rx: 3%; --ry: 48%;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <!-- 10 desktop-only petals (hidden on <=860px mobile to save GPU & preserve readability) -->
-      <span class="sakura-petal petal-c is-desktop-only" style="--x: 2%; --size: 18px; --dur: 21s; --delay: -13s; --sway: 32px; --rot: 240deg; --op: 0.52;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-a is-desktop-only" style="--x: 11%; --size: 14px; --dur: 16s; --delay: -6s; --sway: -22px; --rot: -175deg; --op: 0.46;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-b is-desktop-only" style="--x: 25%; --size: 17px; --dur: 26s; --delay: -18s; --sway: 40px; --rot: 280deg; --op: 0.44;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-c is-desktop-only" style="--x: 41%; --size: 13px; --dur: 19s; --delay: -2s; --sway: -28px; --rot: -230deg; --op: 0.40;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-a is-desktop-only" style="--x: 56%; --size: 15px; --dur: 22s; --delay: -12s; --sway: 24px; --rot: 195deg; --op: 0.42;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-b is-desktop-only" style="--x: 71%; --size: 12px; --dur: 18s; --delay: -8s; --sway: -20px; --rot: -260deg; --op: 0.38;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-c is-desktop-only" style="--x: 83%; --size: 18px; --dur: 24s; --delay: -4s; --sway: 36px; --rot: 225deg; --op: 0.50;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-a is-desktop-only" style="--x: 92%; --size: 15px; --dur: 17s; --delay: -15s; --sway: -32px; --rot: -200deg; --op: 0.54;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-b is-desktop-only" style="--x: 14%; --size: 16px; --dur: 25s; --delay: -21s; --sway: 28px; --rot: 165deg; --op: 0.48;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-      <span class="sakura-petal petal-c is-desktop-only" style="--x: 97%; --size: 14px; --dur: 20s; --delay: -10s; --sway: -24px; --rot: 250deg; --op: 0.50;">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C14.8 4.2 19 8.2 18.6 13.6C18.3 17.6 15.6 20.6 12 21.8C8.4 20.6 5.7 17.6 5.4 13.6C5 8.2 9.2 4.2 12 2Z"/></svg>
-      </span>
-    </div>
   </div>
 
   <div class="app-shell is-booting">
@@ -97,12 +39,14 @@
               <p class="brand-tagline" id="brandTagline">AI Customer Service</p>
             </div>
           </div>
-          <button type="button" class="icon-btn motion-btn" id="motionBtn"></button>
-          <button type="button" class="icon-btn mobile-only" id="closeInfoBtn" aria-label="Close store information">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
-          </button>
+          <div class="store-panel-actions">
+            <button type="button" class="icon-btn motion-btn" id="motionBtn" data-motion-toggle></button>
+            <button type="button" class="icon-btn mobile-only" id="closeInfoBtn" aria-label="Close store information">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="store-intro boot-item" style="--boot-delay: 90ms">
@@ -203,7 +147,10 @@
             <span class="quick-faq-dot" aria-hidden="true"></span>
             <span class="quick-faq-label" id="quickFaqLabel">Quick questions</span>
           </span>
-          <button type="button" class="text-toggle-btn" id="toggleFaqBtn" aria-controls="quickFaqListWrap" aria-expanded="true">Hide</button>
+          <div class="quick-faq-actions">
+            <button type="button" class="icon-btn motion-btn quick-motion-btn mobile-only" id="mobileMotionBtn" data-motion-toggle></button>
+            <button type="button" class="text-toggle-btn" id="toggleFaqBtn" aria-controls="quickFaqListWrap" aria-expanded="true">Hide</button>
+          </div>
         </div>
         <div class="quick-faq-list-wrap" id="quickFaqListWrap">
           <div class="quick-faq-list" id="quickFaqList"></div>
@@ -236,6 +183,66 @@
 
     <!-- Mobile Drawer Backdrop (inside app-shell so it shares stacking context with store-panel) -->
     <div class="panel-backdrop" id="panelBackdrop" hidden></div>
+  </div>
+
+  <!-- Lightweight CSS falling sakura petals overlay (9 mobile / 18 desktop, pointer-events: none, CLS-free) -->
+  <div class="sakura-layer" id="sakuraLayer" aria-hidden="true">
+    <!-- 9 all-viewport petals (always visible on mobile & desktop; staggered negative delays so petals are mid-air immediately) -->
+    <span class="sakura-petal petal-a is-static-keep" style="--x: 8%; --size: 19px; --dur: 14s; --delay: -1.8s; --sway: 26px; --rot: 220deg; --op: 0.62; --rx: 5%; --ry: 9%;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-b is-static-keep" style="--x: 19%; --size: 16px; --dur: 17s; --delay: -6.2s; --sway: -22px; --rot: -195deg; --op: 0.56; --rx: 12%; --ry: 84%;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-c" style="--x: 31%; --size: 18px; --dur: 13s; --delay: -4.1s; --sway: 24px; --rot: 250deg; --op: 0.54;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-a" style="--x: 44%; --size: 17px; --dur: 16s; --delay: -9.5s; --sway: -24px; --rot: 185deg; --op: 0.52;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-b is-static-keep" style="--x: 58%; --size: 20px; --dur: 15s; --delay: -3.0s; --sway: 28px; --rot: -230deg; --op: 0.60; --rx: 93%; --ry: 14%;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-c" style="--x: 71%; --size: 17px; --dur: 18s; --delay: -11.4s; --sway: -20px; --rot: 215deg; --op: 0.56;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-a is-static-keep" style="--x: 82%; --size: 20px; --dur: 14.5s; --delay: -7.8s; --sway: 24px; --rot: -210deg; --op: 0.64; --rx: 90%; --ry: 82%;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-b is-static-keep" style="--x: 91%; --size: 16px; --dur: 16.5s; --delay: -13.2s; --sway: -22px; --rot: 180deg; --op: 0.58; --rx: 3%; --ry: 48%;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-c" style="--x: 24%; --size: 18px; --dur: 15.5s; --delay: -10.8s; --sway: 20px; --rot: -175deg; --op: 0.56;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <!-- 9 desktop-only petals (hidden on <=860px mobile to keep mobile GPU light; 18 total on desktop) -->
+    <span class="sakura-petal petal-c is-desktop-only" style="--x: 3%; --size: 20px; --dur: 19s; --delay: -12s; --sway: 30px; --rot: 240deg; --op: 0.58;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-a is-desktop-only" style="--x: 13%; --size: 16px; --dur: 15s; --delay: -5.5s; --sway: -22px; --rot: -175deg; --op: 0.52;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-b is-desktop-only" style="--x: 27%; --size: 18px; --dur: 21s; --delay: -15s; --sway: 34px; --rot: 270deg; --op: 0.48;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-c is-desktop-only" style="--x: 38%; --size: 15px; --dur: 17s; --delay: -2.4s; --sway: -26px; --rot: -230deg; --op: 0.46;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-a is-desktop-only" style="--x: 52%; --size: 16px; --dur: 20s; --delay: -11s; --sway: 24px; --rot: 195deg; --op: 0.46;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-b is-desktop-only" style="--x: 65%; --size: 15px; --dur: 16s; --delay: -7.2s; --sway: -20px; --rot: -250deg; --op: 0.48;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-c is-desktop-only" style="--x: 76%; --size: 19px; --dur: 19.5s; --delay: -4.6s; --sway: 32px; --rot: 225deg; --op: 0.56;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-a is-desktop-only" style="--x: 87%; --size: 17px; --dur: 15.5s; --delay: -13.8s; --sway: -28px; --rot: -200deg; --op: 0.58;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
+    <span class="sakura-petal petal-b is-desktop-only" style="--x: 96%; --size: 18px; --dur: 18.5s; --delay: -9.0s; --sway: -24px; --rot: 245deg; --op: 0.60;">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5.2C10.7 2.8 8.3 2 6.6 3.2C4.6 4.7 4.4 8.7 5.5 13C6.5 17 9.1 20.2 12 21.8C14.9 20.2 17.5 17 18.5 13C19.6 8.7 19.4 4.7 17.4 3.2C15.7 2 13.3 2.8 12 5.2Z"/></svg>
+    </span>
   </div>
 
   <noscript>

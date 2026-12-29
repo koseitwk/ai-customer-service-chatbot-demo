@@ -2142,14 +2142,14 @@ const UI_TEXT = {
     motionQuery.addEventListener("change", startTypewriter);
   }
 
-  // Manual pause for the falling petals (WCAG 2.2.2). Shown on desktop only; phones have no petals.
+  // Manual pause for the falling petals (WCAG 2.2.2), synced across desktop & mobile controls.
   const MOTION_STORAGE_KEY = "shaun_demo_motion";
   const MOTION_LABELS = {
-    en: { pause: "Pause background animation", play: "Resume background animation" },
-    ja: { pause: "背景アニメーションを一時停止", play: "背景アニメーションを再開" },
-    zh: { pause: "暂停背景动画", play: "继续播放背景动画" }
+    en: { pause: "Pause falling petals", play: "Resume falling petals" },
+    ja: { pause: "桜のアニメーションを一時停止", play: "桜のアニメーションを再開" },
+    zh: { pause: "暂停樱花飘落", play: "继续樱花飘落" }
   };
-  const motionBtn = document.getElementById("motionBtn");
+  const motionBtns = Array.from(document.querySelectorAll("[data-motion-toggle]"));
   let motionPaused = false;
   try {
     motionPaused = window.localStorage.getItem(MOTION_STORAGE_KEY) === "off";
@@ -2157,22 +2157,25 @@ const UI_TEXT = {
 
   function syncMotionButton() {
     document.documentElement.classList.toggle("is-motion-paused", motionPaused);
-    if (!motionBtn) return;
+    if (!motionBtns.length) return;
     const label = MOTION_LABELS[state.lang][motionPaused ? "play" : "pause"];
-    motionBtn.title = label;
-    motionBtn.setAttribute("aria-label", label);
-    motionBtn.innerHTML = motionPaused ? svg('<path d="M8 5l11 7-11 7z"/>') : svg('<path d="M9 5v14M15 5v14"/>');
+    const icon = motionPaused ? svg('<path d="M8 5l11 7-11 7z"/>') : svg('<path d="M9 5v14M15 5v14"/>');
+    motionBtns.forEach((btn) => {
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+      btn.innerHTML = icon;
+    });
   }
 
-  if (motionBtn) {
-    motionBtn.addEventListener("click", () => {
+  motionBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
       motionPaused = !motionPaused;
       try {
         window.localStorage.setItem(MOTION_STORAGE_KEY, motionPaused ? "off" : "on");
       } catch (_) {}
       syncMotionButton();
     });
-  }
+  });
 
   // Pause falling sakura petals & typewriter cleanly when tab is hidden
   function syncVisibilityState() {

@@ -1,12 +1,12 @@
 /* ==========================================================================
- * Shaun Automation — AI Customer Service | TOKYO SELECT Demo (Phase 4)
+ * Shaun Automation — AI Customer Service | TOKYO SELECT Demo (Phase 5)
  * Zero-dependency stylesheet (offline-ready, EN / JA / ZH)
  *
- * Phase 4 upgrades:
- * - Fluid editorial typography hierarchy (system serif display + per-lang sans)
+ * Phase 5 upgrades:
+ * - Zero-download rounded system font stacks per language (EN / JA / ZH)
  * - Deep sakura / beni-rose brand accent (#b52256, >= 6.3:1 on white)
  * - Architectural framed/box structure with visible borders & section rules
- * - Lightweight CSS falling sakura background (reduced-motion & visibility-safe)
+ * - Lightweight CSS falling sakura overlay visible on mobile (9) & desktop (18)
  * ========================================================================== */
 
 :root {
@@ -61,15 +61,16 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Zero-download refined system font stacks per language */
-  --font-en: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
-  --font-ja: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Noto Sans JP", "BIZ UDPGothic", "Meiryo", sans-serif;
-  --font-zh: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  /* Zero-download rounded system font stacks per language */
+  --font-en: ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-ja: "Hiragino Maru Gothic ProN", "ヒラギノ丸ゴ ProN", "M PLUS Rounded 1c", "Zen Maru Gothic", "BIZ UDPGothic", "Yu Gothic UI", "Yu Gothic", "游ゴシック", "Noto Sans JP", "Meiryo", sans-serif;
+  --font-zh: "Yuanti SC", "STYuanti-SC", "YouYuan", "幼圆", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
   --font-sans: var(--font-en);
 
-  --font-display-en: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, Cambria, "Times New Roman", serif;
-  --font-display-ja: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS PMincho", Georgia, serif;
-  --font-display-zh: "Songti SC", "STSong", "Noto Serif SC", "Microsoft YaHei", serif;
+  /* Headings share the same rounded family with heavier weight for warm readability */
+  --font-display-en: var(--font-en);
+  --font-display-ja: var(--font-ja);
+  --font-display-zh: var(--font-zh);
   --font-display: var(--font-display-en);
 
   /* Fluid typography scale (clamp) */
@@ -84,7 +85,7 @@
   --fs-meta: 0.75rem;
 }
 
-/* One font stack per language so a line never mixes two CJK fonts */
+/* One rounded font stack per language so a line never mixes two CJK fonts */
 html:lang(ja) {
   --font-sans: var(--font-ja);
   --font-display: var(--font-display-ja);
@@ -150,8 +151,9 @@ button {
 
 /* ==========================================================================
  * Ambient Warm Washi Backdrop + Lightweight Falling Sakura Petals
- * Static radial glows keep GPU idle low; 18 tiny CSS SVG petals (8 mobile)
- * animate transform/opacity only and pause immediately when tab is hidden.
+ * Static radial glows keep GPU idle low; 18 CSS SVG petals on desktop and
+ * 9 on mobile drift gently above the canvas (pointer-events: none), using
+ * transform/opacity only and pausing cleanly when hidden or user-paused.
  * ========================================================================== */
 .ambient-bg {
   position: fixed;
@@ -203,24 +205,25 @@ button {
   -webkit-mask-image: radial-gradient(ellipse 82% 82% at 50% 48%, #000 30%, transparent 100%);
 }
 
-/* Falling Sakura Layer */
+/* Falling Sakura Viewport Overlay (non-interactive, CLS-free, visible on mobile & desktop) */
 .sakura-layer {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 2;
   overflow: hidden;
   pointer-events: none;
   contain: layout style paint;
+  transition: opacity 0.24s ease;
 }
 
 .sakura-petal {
   position: absolute;
-  top: -28px;
+  top: -32px;
   left: var(--x, 50%);
-  width: var(--size, 15px);
-  height: var(--size, 15px);
+  width: var(--size, 17px);
+  height: var(--size, 17px);
   opacity: 0;
-  will-change: transform, opacity;
-  animation: sakuraFall var(--dur, 20s) linear var(--delay, 0s) infinite;
+  animation: sakuraFall var(--dur, 15s) linear var(--delay, 0s) infinite;
 }
 
 .sakura-petal svg {
@@ -230,21 +233,25 @@ button {
 }
 
 .sakura-petal.petal-a {
-  color: #e48cab;
+  color: #e0769d;
 }
 
 .sakura-petal.petal-b {
-  color: #f0b1c7;
+  color: #ee9bb8;
 }
 
 .sakura-petal.petal-c {
-  color: #cf6b90;
+  color: #c9547f;
 }
 
-/* Pause background motion cleanly when browser tab is hidden */
+/* Pause background motion cleanly when browser tab is hidden or manually paused */
 html.is-page-hidden .sakura-petal,
 html.is-motion-paused .sakura-petal {
   animation-play-state: paused !important;
+}
+
+html.is-motion-paused .sakura-layer {
+  opacity: 0.22;
 }
 
 /* ==========================================================================
@@ -351,6 +358,13 @@ html.is-motion-paused .sakura-petal {
   flex-shrink: 0;
 }
 
+.store-panel-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .brand-lockup {
   display: flex;
   align-items: center;
@@ -425,9 +439,9 @@ html.is-motion-paused .sakura-petal {
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--fs-store);
-  font-weight: 700;
-  line-height: 1.24;
-  letter-spacing: -0.015em;
+  font-weight: 800;
+  line-height: 1.26;
+  letter-spacing: -0.012em;
   color: var(--text-main);
   text-wrap: balance;
 }
@@ -536,9 +550,9 @@ html:lang(zh-CN) .section-eyebrow {
   display: block;
   font-family: var(--font-display);
   font-size: var(--fs-stat);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
@@ -1156,15 +1170,15 @@ html:lang(zh-CN) .section-eyebrow {
   color: var(--text-muted);
 }
 
-/* Editorial Display Title (high-contrast deep sumi to deep sakura, static after 2 sweeps) */
+/* Rounded Display Title (high-contrast deep sumi to deep sakura, heavier weight in same family) */
 .welcome-title {
   position: relative;
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--fs-hero);
-  font-weight: 700;
-  line-height: 1.14;
-  letter-spacing: -0.025em;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
   text-wrap: balance;
   color: var(--text-main);
   background: linear-gradient(
@@ -1184,8 +1198,9 @@ html:lang(zh-CN) .section-eyebrow {
 html:lang(ja) .welcome-title,
 html:lang(zh-CN) .welcome-title {
   font-size: var(--fs-hero-cjk);
-  line-height: 1.28;
-  letter-spacing: 0.005em;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
 }
 
 .welcome-body {
@@ -1760,6 +1775,19 @@ html:lang(zh-CN) .quick-faq-label {
   letter-spacing: 0.06em;
 }
 
+.quick-faq-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.quick-motion-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+}
+
 .text-toggle-btn {
   min-height: 32px;
   padding: 0 10px;
@@ -2208,10 +2236,14 @@ button:focus-visible {
     opacity: 0.45;
   }
 
-  /* The app covers the whole screen here, so petals would be invisible but still cost battery */
-  .sakura-layer,
-  .motion-btn {
+  /* Mobile keeps 9 lightweight sakura petals visible (hide the 9 desktop-only petals) */
+  .sakura-petal.is-desktop-only {
     display: none;
+  }
+
+  .sakura-petal {
+    width: calc(var(--size, 17px) * 1.08);
+    height: calc(var(--size, 17px) * 1.08);
   }
 
   .app-shell {
@@ -2548,7 +2580,7 @@ button:focus-visible {
   }
 
   .motion-btn {
-    display: none;
+    display: none !important;
   }
 
   /* Static gentle corner petals only (zero motion) */
@@ -2562,5 +2594,34 @@ button:focus-visible {
     top: var(--ry, 10%);
     opacity: 0.34;
     transform: rotate(28deg);
+  }
+}
+
+/* Phase 5 review fixes: hide sakura overlay when paused, drawer open, or reduced-motion; refine 320px JA spacing */
+html.is-motion-paused .sakura-layer,
+body:has(.store-panel.is-open) .sakura-layer {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sakura-layer {
+    display: none !important;
+  }
+}
+
+@media (max-width: 860px) and (prefers-reduced-motion: reduce) {
+  .sakura-layer {
+    display: none !important;
+  }
+}
+
+@media (max-width: 374px) {
+  html:lang(ja) .welcome-title {
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+
+  html:lang(ja) .welcome-body {
+    line-height: 1.45;
   }
 }
